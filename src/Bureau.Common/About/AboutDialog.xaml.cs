@@ -63,6 +63,12 @@ public sealed partial class AboutDialog : ContentDialog
         BureauAppsPanel.Visibility = rows.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    private async void BureauAppRow_Click(object sender, RoutedEventArgs e)
+    {
+        var row = (BureauAppRow)((FrameworkElement)sender).DataContext;
+        await Launcher.LaunchUriAsync(row.StoreUri);
+    }
+
     private string DiagnosticInfo() =>
         ProblemReport.DiagnosticInfo(ProductName, AppVersion.Current, Environment.OSVersion.Version);
 

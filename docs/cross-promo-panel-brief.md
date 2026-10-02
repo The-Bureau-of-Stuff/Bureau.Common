@@ -76,9 +76,10 @@ full list rather than crashing the About dialog; `PackageIdentityTests` pins the
 
 ## 4. Opening the Store page
 
-Each row is a `HyperlinkButton` whose `NavigateUri` is `ms-windows-store://pdp/?ProductId=<id>`.
-That a `NavigateUri` with this scheme opens the Store app (not a browser) is still to be confirmed
-by clicking a row in an installed build.
+Each row is a `HyperlinkButton` whose Click handler calls
+`Launcher.LaunchUriAsync(new Uri("ms-windows-store://pdp/?ProductId=<id>"))`. Confirmed
+2026-10-02 from an installed PDF 1.0.2 test build: clicking the Slideshow row opened the Store app
+on Slideshow's page.
 
 No window handle is needed. Both shipped apps already call `Launcher.LaunchUriAsync` without
 `InitializeWithWindow`, for `mailto:` (Report a problem) and for `ms-windows-store://` codec links

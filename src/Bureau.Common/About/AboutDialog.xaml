@@ -21,8 +21,12 @@
                 <ItemsControl x:Name="BureauAppsList">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="about:BureauAppRow">
+                            <!-- Click + Launcher.LaunchUriAsync: the same call both apps already use
+                                 for their codec Store links, confirmed to open the Store app on the
+                                 right page from an installed build (2026-10-02). -->
                             <HyperlinkButton
-                                NavigateUri="{x:Bind StoreUri}"
+                                Click="BureauAppRow_Click"
+                                AutomationProperties.Name="{x:Bind Name}"
                                 HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Left"
                                 Padding="4">
