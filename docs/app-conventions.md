@@ -186,6 +186,18 @@ Every app is built ready for other languages, but all ship English only.
 - **Not decided yet:** how translations get made and checked. Decide that once for the family,
   not per app.
 
+## Release notes
+
+Every app keeps a user-facing `RELEASE_NOTES.md` at the repo root (see ClickTo: PDF's):
+- **Format:** one `## <version> — <date>` section per release, newest first. Use
+  `## <version> — unreleased` until it ships, then put the real date in.
+- **Grouping:** under **Fixes** and **Improvements**. The first release is a single list
+  headed "First release on the Microsoft Store."
+- **Write for users, not developers:** what changed for them, in plain words, with no class
+  names or commit hashes. These notes are the source for the Store's "What's new" text.
+- **Add the entry in the same commit as the change,** not at release time. By release time the
+  details are forgotten.
+
 ## Code style
 
 Each app's `CLAUDE.md` has the C# and C++ conventions (Allman braces, 4-space indent, comments

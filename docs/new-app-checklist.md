@@ -85,5 +85,8 @@ detail lives. `<Name>` is the app's code name, for example `ClickToImages`.
 - [ ] **Privacy policy:** a folder for the app in the `privacy-policies` repo.
 - [ ] **Listing:** follows `family-guide.md`. Screenshots are taken in the clean VM.
 - [ ] **Version:** go to `1.0.0` in both `Directory.Build.props` and the manifest.
+- [ ] **`RELEASE_NOTES.md`:** add a `1.0.0` "First release on the Microsoft Store" entry
+      listing the features, worded to match the listing (`app-conventions.md` → Release
+      notes). Fill in the date once the app is live.
 - [ ] **Store submission:** read `lessons.md` → Store submission before filling in Partner
       Center.
