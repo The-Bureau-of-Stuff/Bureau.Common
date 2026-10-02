@@ -39,8 +39,8 @@ detail lives. `<Name>` is the app's code name, for example `ClickToImages`.
       interrupted. Keep its three guards: `Add-AppxPackage` and `regsvr32` stay in **ask**,
       because those are the steps that must not run in two sessions at once; `taskkill` and
       `Stop-Process` are **denied**, because force-killing a WinUI app can break Windows App
-      Runtime machine-wide; `git push` is **denied**, so pushes stay a human decision. Deny beats
-      everything else, including a hook.
+      Runtime machine-wide; `git push` is in **ask**, so every push is a human decision. Deny
+      beats everything else, including a hook.
 - [ ] **`build.ps1` at the repo root:** a thin wrapper around the VS2022 `MSBuild.exe` invocation
       for the vcxproj and wapproj. The long quoted absolute path matches permission rules badly,
       so wrapping it is what stops MSBuild prompting on every build — and it keeps both sessions
