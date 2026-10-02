@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- x:Uid keys need the property suffix (.Text, .Content, ...). A bare key renders as a
+       silently blank control; ResourceKeyTests checks every x:Uid against this file. -->
+
+  <!-- About dialog -->
+  <data name="AboutDialog.CloseButtonText" xml:space="preserve"><value>Close</value></data>
+  <data name="AboutDialogTitleFormat" xml:space="preserve">
+    <value>About {0}</value>
+    <comment>{0} = product name, e.g. "ClickTo: PDF". Product names are never translated.</comment>
+  </data>
+  <data name="AppVersionFormat" xml:space="preserve">
+    <value>{0} {1}</value>
+    <comment>{0} = product name, {1} = version number, e.g. "ClickTo: PDF 1.0.2"</comment>
+  </data>
+  <data name="ThirdPartyHeading.Text" xml:space="preserve"><value>Third-party software</value></data>
+
+  <!-- About dialog — cross-promotion (docs/cross-promo-panel-brief.md §5). Blurbs match the
+       Store listings' family block word for word, apart from the capital first letter. -->
+  <data name="BureauAppsHeader.Text" xml:space="preserve"><value>More from The Bureau of Stuff</value></data>
+  <data name="AppPdfName" xml:space="preserve"><value>ClickTo: PDF</value></data>
+  <data name="AppPdfBlurb" xml:space="preserve"><value>Combine images and scans into a single PDF</value></data>
+  <data name="AppSlideshowName" xml:space="preserve"><value>ClickTo: Slideshow</value></data>
+  <data name="AppSlideshowBlurb" xml:space="preserve"><value>Turn photos and music into a video or a PowerPoint</value></data>
+
+  <!-- About dialog — diagnostics -->
+  <data name="DiagnosticsHeading.Text" xml:space="preserve"><value>Diagnostics</value></data>
+  <data name="CopyDiagnosticInfoButton.Content" xml:space="preserve"><value>Copy diagnostic info</value></data>
+  <data name="OpenLogsFolderButton.Content" xml:space="preserve"><value>Open logs folder</value></data>
+  <data name="ReportProblemButton.Content" xml:space="preserve"><value>Report a problem</value></data>
+  <data name="ReportProblemMailSubjectFormat" xml:space="preserve">
+    <value>{0} {1} — problem report</value>
+    <comment>{0} = product name, {1} = version number. Email subject line.</comment>
+  </data>
+  <data name="ReportProblemMailPrompt" xml:space="preserve">
+    <value>What happened, and what were you doing just before it?</value>
+    <comment>First line of the problem-report email body; the user types their answer below it.</comment>
+  </data>
+  <data name="ReportProblemMailLogHint" xml:space="preserve">
+    <value>If you can, please attach the latest log file too: About &gt; Diagnostics &gt; Open logs folder.</value>
+    <comment>Last line of the problem-report email body. mailto: links can't attach files, so this asks rather than promising the log was sent.</comment>
+  </data>
+</root>

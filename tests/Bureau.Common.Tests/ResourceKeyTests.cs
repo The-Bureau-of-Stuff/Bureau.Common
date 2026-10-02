@@ -1,0 +1,77 @@
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using Bureau.Common.About;
+
+namespace Bureau.Common.Tests;
+
+// A missing or mis-suffixed resource key fails silently at runtime: the control just renders
+// blank. These read the source files directly so the gap shows up as a test failure instead.
+public partial class ResourceKeyTests
+{
+    private static readonly string LibraryDirectory = FindLibraryDirectory();
+
+    private static readonly HashSet<string> ReswKeys = XDocument
+        .Load(Path.Combine(LibraryDirectory, "Strings", "en-us", "Resources.resw"))
+        .Root!.Elements("data")
+        .Select(data => (string)data.Attribute("name")!)
+        .ToHashSet();
+
+    public static TheoryData<string> XamlFiles()
+    {
+        var files = new TheoryData<string>();
+        foreach (string path in Directory.GetFiles(LibraryDirectory, "*.xaml", SearchOption.AllDirectories))
+        {
+            string relative = Path.GetRelativePath(LibraryDirectory, path);
+            if (!relative.StartsWith("bin" + Path.DirectorySeparatorChar) && !relative.StartsWith("obj" + Path.DirectorySeparatorChar))
+            {
+                files.Add(relative);
+            }
+        }
+
+        return files;
+    }
+
+    [Theory]
+    [MemberData(nameof(XamlFiles))]
+    public void EveryXUid_HasAtLeastOnePropertySuffixedKey(string relativeXamlPath)
+    {
+        string xaml = File.ReadAllText(Path.Combine(LibraryDirectory, relativeXamlPath));
+
+        foreach (Match match in XUidPattern().Matches(xaml))
+        {
+            string uid = match.Groups[1].Value;
+            Assert.True(
+                ReswKeys.Any(key => key.StartsWith(uid + ".", StringComparison.Ordinal)),
+                $"x:Uid=\"{uid}\" in {relativeXamlPath} has no \"{uid}.<Property>\" key in Resources.resw");
+        }
+    }
+
+    [Fact]
+    public void EveryListedApp_HasItsNameBlurbAndIcon()
+    {
+        foreach (BureauApp app in BureauApps.Others(runningFamilyName: null))
+        {
+            Assert.Contains(app.NameKey, ReswKeys);
+            Assert.Contains(app.BlurbKey, ReswKeys);
+            Assert.True(File.Exists(Path.Combine(LibraryDirectory, "Assets", "AppIcons", app.IconFileName)),
+                $"Missing icon {app.IconFileName}");
+        }
+    }
+
+    [GeneratedRegex("x:Uid=\"([^\"]+)\"")]
+    private static partial Regex XUidPattern();
+
+    private static string FindLibraryDirectory()
+    {
+        for (DirectoryInfo? dir = new(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            string candidate = Path.Combine(dir.FullName, "src", "Bureau.Common");
+            if (Directory.Exists(candidate))
+            {
+                return candidate;
+            }
+        }
+
+        throw new DirectoryNotFoundException("src/Bureau.Common not found above the test output folder");
+    }
+}
