@@ -172,9 +172,12 @@ underneath them as a quiet grey strip.
 
 **What actually caused the scrollbar** was a hardcoded `MaxHeight="400"` on the content's
 `ScrollViewer`, inherited from PDF's original dialog. By estimate the redesigned content is around 420 px even
-with the licences collapsed, so the Expander alone would not have removed it. The fix is to drop
-the inner `ScrollViewer` altogether: ContentDialog's own template already limits the dialog to the
-window and scrolls when it must, without overlaying the content.
+with the licences collapsed, so the Expander alone would not have removed it. The fix is to keep
+the inner `ScrollViewer` but drop its `MaxHeight`. It can't be dropped altogether: ContentDialog's
+template limits the dialog to the window but sets `VerticalScrollBarVisibility="Disabled"` on its
+own ScrollViewer, so it clips rather than scrolls. A first build without the inner one left the
+end of the expanded licence text unreachable (2026-10-02). Without a `MaxHeight`, the inner one
+gets the visible height and only scrolls when the licences are expanded.
 
 **Width:** content is 480 px, just inside ContentDialog's 548 px maximum (500 px, the arithmetic
 limit, clipped a few pixels on the right in practice). The three trouble buttons need it; at the
