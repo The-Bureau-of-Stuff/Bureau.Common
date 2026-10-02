@@ -60,6 +60,9 @@ any app, add it here (see `family-context.md`).
     `AddHandler(KeyDownEvent, …, handledEventsToo: true)`.
 - **`x:Bind` with a `Converter` doesn't compile** when the code-behind root is a `Window`. Use
   `{Binding}` there.
+- **Code after `await`, in a method started on the UI thread, resumes on the UI thread.** The
+  generated `Main` installs `DispatcherQueueSynchronizationContext`, so there's no need to
+  dispatch back.
 
 ## Strings and resources
 
@@ -68,6 +71,9 @@ any app, add it here (see `family-context.md`).
   by position, not by name.
 - **`.resw` isn't picked up by default.** Add `<PRIResource Include="Strings\**\*.resw" />` or
   every lookup silently misses.
+- **To see what reached the PRI,** run `makepri.exe dump /if <App>.pri /of dump.xml /dt
+  detailed` (Windows SDK, `…\Windows Kits\10\bin\<ver>\x64\`) against the wapproj's output. A
+  key being present doesn't prove it renders: check the running app too.
 - **A class library's strings sit under its own resource map** (`<Library>/Resources`). Its
   code must use the two-argument `ResourceLoader` constructor. Its XAML `x:Uid` needs no
   prefix.
@@ -144,6 +150,14 @@ Also:
   `CoAllowSetForegroundWindow`, or it opens behind Explorer.
 - **A stale `regsvr32` (HKCU) registration of the same CLSID hides the packaged one.**
   `regsvr32 /u` the dev DLL before testing an installed MSIX.
+- **"The menu does nothing":** check these in order.
+  1. Was a `.list` file written to `%LOCALAPPDATA%\Temp\<AppCodeName>\`? That shows `Invoke`
+     ran.
+  2. The event log (see the top of this file).
+  3. Start the app directly, outside Explorer: the exe when unpackaged,
+     `shell:AppsFolder\<AUMID>` when packaged.
+
+  This separates a shell-extension problem from an app problem.
 - **Testing it:**
   - Call the COM object directly from a small C# harness (`CoCreateInstance`, then
     `GetTitle`/`GetState`/`Invoke`); that beats clicking Explorer menus. It works only against
@@ -162,6 +176,9 @@ Also:
   MSBuild avoids it.
 - **In Git Bash,** use `-p:`/`-t:` switches, not `/p:` (path conversion mangles them), or set
   `MSYS_NO_PATHCONV=1`.
+- **Windows paths through the Bash tool get mangled:** quoted paths with spaces fail, and
+  unquoted backslashes are eaten. Launch apps with arguments from the PowerShell tool instead,
+  passing each argument as a separate array element to `Start-Process -ArgumentList`.
 - **`error C1853` after a VS update** means stale precompiled headers. `/t:Clean` the vcxproj.
 - **A Release MSIX** lands in `AppPackages\<Package>_<ver>_x64_Test\`. Upload only the `.msix`
   to Partner Center, which re-signs it.
@@ -192,6 +209,12 @@ email.
   - With arguments: `IApplicationActivationManager`.
   - Check which build is running from `Get-Process … .Path`: `WindowsApps` is the installed
     one, `bin\…` is the dev one.
+- **The wapproj's own build output (`bin\x64\<Config>\…`) won't run unpackaged**
+  (`0x80040154` for `IApplicationStatics`). For unpackaged runs, use plain `dotnet build`
+  output (`bin\<Config>\…`, no `x64\`).
+- **A second top-level window** (such as Slideshow's player) can come back from a by-process
+  UIA search instead of the main one. Snapshot the process's window handles before the action
+  that opens it, and take the new one.
 - **The Microsoft Store window** belongs to `ApplicationFrameHost`. Find it by its title, not
   by process name.
 - **Clean, stock-PC checks** (missing codecs, Store screenshots) happen in the user's clean
