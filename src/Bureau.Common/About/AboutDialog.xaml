@@ -6,60 +6,117 @@
     x:Uid="AboutDialog"
     DefaultButton="Close">
 
-    <ScrollViewer MaxHeight="400" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Spacing="12" Width="420">
-            <TextBlock TextWrapping="Wrap">
-                <Run x:Name="VersionRun"/>
-                <LineBreak/>
-                <Run x:Name="DescriptionRun"/>
-            </TextBlock>
-
-            <!-- Cross-promotion lives here and nowhere else (docs/cross-promo-panel-brief.md §6):
-                 the About dialog is where someone who already likes the app goes looking. -->
-            <StackPanel x:Name="BureauAppsPanel" Spacing="4">
-                <TextBlock x:Uid="BureauAppsHeader" FontWeight="SemiBold"/>
-                <ItemsControl x:Name="BureauAppsList">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="about:BureauAppRow">
-                            <!-- Click + Launcher.LaunchUriAsync: the same call both apps already use
-                                 for their codec Store links, confirmed to open the Store app on the
-                                 right page from an installed build (2026-10-02). -->
-                            <HyperlinkButton
-                                Click="BureauAppRow_Click"
-                                AutomationProperties.Name="{x:Bind Name}"
-                                HorizontalAlignment="Stretch"
-                                HorizontalContentAlignment="Left"
-                                Padding="4">
-                                <Grid ColumnSpacing="12">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Image Source="{x:Bind Icon}" Width="32" Height="32" VerticalAlignment="Center"/>
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Text="{x:Bind Name}" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
-                                        <TextBlock Text="{x:Bind Blurb}" TextWrapping="Wrap" FontSize="12"
-                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                                    </StackPanel>
-                                </Grid>
-                            </HyperlinkButton>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+    <!-- Layout per docs/cross-promo-panel-brief.md §8. No inner ScrollViewer: ContentDialog's own
+         template already caps the dialog at the window height and scrolls when it must; a fixed
+         MaxHeight here is what used to force a scrollbar over the buttons. 500 is the widest the
+         content gets (ContentDialog's 548 max width minus its padding) and the trouble buttons need
+         it. Close (DefaultButton) is deliberately the only accent control. -->
+    <StackPanel Spacing="20" Width="500">
+        <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock x:Name="ProductNameText" FontWeight="SemiBold"/>
+                <TextBlock x:Name="DescriptionText" TextWrapping="Wrap"/>
             </StackPanel>
+            <TextBlock
+                x:Name="VersionText"
+                Grid.Column="1"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+        </Grid>
 
-            <!-- Local-only diagnostics — nothing here is ever sent anywhere (see each app's privacy
-                 policy). Gives a user hitting a bug something to hand to support instead of
-                 "it just closed". -->
-            <TextBlock x:Uid="DiagnosticsHeading" FontWeight="SemiBold"/>
-            <StackPanel Spacing="8">
-                <Button x:Uid="CopyDiagnosticInfoButton" Style="{StaticResource AccentButtonStyle}" Click="CopyDiagnosticInfoButton_Click" HorizontalAlignment="Stretch"/>
-                <Button x:Uid="OpenLogsFolderButton" Style="{StaticResource AccentButtonStyle}" Click="OpenLogsFolderButton_Click" HorizontalAlignment="Stretch"/>
-                <Button x:Uid="ReportProblemButton" Style="{StaticResource AccentButtonStyle}" Click="ReportProblemButton_Click" HorizontalAlignment="Stretch"/>
-            </StackPanel>
-
-            <TextBlock x:Uid="ThirdPartyHeading" FontWeight="SemiBold"/>
-            <ContentPresenter x:Name="ThirdPartyPresenter"/>
+        <!-- Cross-promotion lives here and nowhere else (brief §6): the About dialog is where
+             someone who already likes the app goes looking. -->
+        <StackPanel x:Name="BureauAppsPanel" Spacing="8">
+            <!-- Section header: ClickTo: Slideshow's SLIDES/AUDIO treatment, reused so the family
+                 looks designed rather than assembled. Capitals are typed into the string. -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Uid="BureauAppsHeader" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+                <Rectangle Grid.Column="1" Height="1" Fill="{ThemeResource AppPanelBorderBrush}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+            </Grid>
+            <ItemsControl x:Name="BureauAppsList">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="8"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="about:BureauAppRow">
+                        <!-- A standard Button as the card: its border and its pointer-over and
+                             pressed states are what make the row read as clickable. Click +
+                             Launcher.LaunchUriAsync is the same call both apps already use for
+                             their codec Store links, confirmed to open the Store app on the right
+                             page from an installed build (2026-10-02). -->
+                        <Button
+                            Click="BureauAppRow_Click"
+                            AutomationProperties.Name="{x:Bind Name}"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Stretch"
+                            Padding="12,10">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Image Source="{x:Bind Icon}" Width="40" Height="40" VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{x:Bind Blurb}" TextWrapping="Wrap"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                </StackPanel>
+                                <FontIcon Grid.Column="2" Glyph="&#xE8A7;" FontSize="12" VerticalAlignment="Center"
+                                          Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                            </Grid>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
         </StackPanel>
-    </ScrollViewer>
+
+        <!-- Local-only diagnostics — nothing here is ever sent anywhere (see each app's privacy
+             policy). Standard buttons, not accent: this is the dialog's least-used content. -->
+        <StackPanel Spacing="8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Uid="TroubleHeading" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+                <Rectangle Grid.Column="1" Height="1" Fill="{ThemeResource AppPanelBorderBrush}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+            </Grid>
+            <!-- Equal thirds with wrapping text rather than auto-sized buttons, so a longer
+                 translation wraps inside its button instead of being cut off. -->
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button Click="CopyDiagnosticInfoButton_Click" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                    <TextBlock x:Uid="CopyDiagnosticInfoButtonText" TextWrapping="Wrap" TextAlignment="Center"/>
+                </Button>
+                <Button Grid.Column="1" Click="OpenLogsFolderButton_Click" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                    <TextBlock x:Uid="OpenLogsFolderButtonText" TextWrapping="Wrap" TextAlignment="Center"/>
+                </Button>
+                <Button Grid.Column="2" Click="ReportProblemButton_Click" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                    <TextBlock x:Uid="ReportProblemButtonText" TextWrapping="Wrap" TextAlignment="Center"/>
+                </Button>
+            </Grid>
+        </StackPanel>
+
+        <!-- Legally required, rarely read: collapsed by default so the dialog fits. -->
+        <Expander
+            x:Uid="ThirdPartyExpander"
+            HorizontalAlignment="Stretch"
+            HorizontalContentAlignment="Stretch">
+            <ContentPresenter x:Name="ThirdPartyPresenter"/>
+        </Expander>
+    </StackPanel>
 </ContentDialog>

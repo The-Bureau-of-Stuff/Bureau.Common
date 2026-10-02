@@ -100,7 +100,7 @@ because each one stands alone on its own line. Don't let the two drift any furth
 
 | Key | Value |
 |---|---|
-| `BureauAppsHeader.Text` | More from The Bureau of Stuff |
+| `BureauAppsHeader.Text` | MORE FROM THE BUREAU OF STUFF (capitals typed into the string, like Slideshow's SLIDES/AUDIO; see §8) |
 | `AppPdfName` | ClickTo: PDF |
 | `AppPdfBlurb` | Combine images and scans into a single PDF |
 | `AppSlideshowName` | ClickTo: Slideshow |
@@ -147,3 +147,42 @@ names.
 - [ ] Blurbs match the Store listings' family block word for word, apart from the capital
       first letter
 - [ ] Only shipped apps are listed
+
+---
+
+## 8. The About dialog around it
+
+Mockup: `about-dialog-proposed.png` (next to this file). It shows ClickTo: Images in the list for
+illustration only; the real list holds shipped apps only.
+
+**The reported symptoms** were the scrollbar overlapping the buttons and the sections blending
+together. Both are real, but the underlying problem is that **the hierarchy is inverted**: three
+full-width accent buttons for *diagnostics* are the loudest thing in the dialog, and diagnostics
+is its least important content. The cross-promotion panel — the part with an actual job — sits
+underneath them as a quiet grey strip.
+
+| # | Change | Why |
+|---|---|---|
+| 1 | Version onto the product line, right-aligned ("Version 1.0.2") | Two short lines instead of three, and the version sits where people look |
+| 2 | Section headers in ClickTo: Slideshow's existing style: capitals typed into the string, SemiBold, secondary text colour, a 1 px `AppPanelBorderBrush` rule running to the right on the same line | Reusing the shipped SLIDES/AUDIO treatment is what makes the family look designed rather than assembled. (The mockup draws letter-spaced caps with full-width rules; decided 2026-10-02 to match Slideshow instead, rather than restyle both.) |
+| 3 | App rows become bordered cards with a larger icon and a launch glyph (↗), with a hover state | They had no affordance suggesting they are clickable |
+| 4 | Diagnostics buttons in standard style, three equal columns, text allowed to wrap inside each button; header renamed **"Having trouble?"** | Fixes the inverted hierarchy. Wrapping rather than truncating keeps longer translations readable |
+| 5 | Third-party licences collapsed into an `Expander` | Legally required, never read |
+| 6 | `Close` is the only accent control | One primary action per dialog |
+
+**What actually caused the scrollbar** was a hardcoded `MaxHeight="400"` on the content's
+`ScrollViewer`, inherited from PDF's original dialog. By estimate the redesigned content is around 420 px even
+with the licences collapsed, so the Expander alone would not have removed it. The fix is to drop
+the inner `ScrollViewer` altogether: ContentDialog's own template already limits the dialog to the
+window and scrolls when it must, without overlaying the content.
+
+**Width:** content is 500 px, ContentDialog's maximum (548 px minus its padding). The three
+trouble buttons need it; at the old 420 px, "Copy diagnostic info" did not fit a third.
+
+### Acceptance criteria for the dialog
+
+- [ ] No scrollbar at the default window size with every shipped app listed
+- [ ] Only `Close` uses `AccentButtonStyle`
+- [ ] Section headers match the `SLIDES`/`AUDIO` treatment in ClickTo: Slideshow
+- [ ] App rows show a hover state and a launch glyph, and have an accessible name
+- [ ] Licence text is present and reachable, just collapsed by default

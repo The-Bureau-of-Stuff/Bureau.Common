@@ -27,15 +27,15 @@ public sealed partial class AboutDialog : ContentDialog
         {
             _productName = value;
             Title = string.Format(Strings.Get("AboutDialogTitleFormat"), value);
-            VersionRun.Text = string.Format(Strings.Get("AppVersionFormat"), value, AppVersion.Current);
+            ProductNameText.Text = value;
         }
     }
 
     /// <summary>One line saying what the app does, already localized by the app.</summary>
     public string Description
     {
-        get => DescriptionRun.Text;
-        set => DescriptionRun.Text = value;
+        get => DescriptionText.Text;
+        set => DescriptionText.Text = value;
     }
 
     /// <summary>The app's own log folder; each app keeps its own AppLog.</summary>
@@ -51,6 +51,7 @@ public sealed partial class AboutDialog : ContentDialog
     public AboutDialog()
     {
         InitializeComponent();
+        VersionText.Text = string.Format(Strings.Get("VersionFormat"), AppVersion.Current);
 
         IReadOnlyList<BureauAppRow> rows = BureauApps.Others()
             .Select(app => new BureauAppRow(
