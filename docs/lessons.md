@@ -1,0 +1,213 @@
+# Lessons learned across the ClickTo apps
+
+Traps hit for real while building ClickTo: PDF and ClickTo: Slideshow, with the fix that
+worked. Read the section for the work at hand before starting it. When a new one turns up in
+any app, add it here (see `family-context.md`).
+
+## Diagnosing a WinUI app that crashes or vanishes
+
+- **Check the event log first:**
+  `Get-WinEvent -FilterHashtable @{LogName='Application'} -MaxEvents 5`, filtered by provider.
+  - **"Application Error"** gives a native crash: module, code and offset.
+  - **".NET Runtime"** gives a managed exception with its stack.
+  - **"Windows App Runtime"** gives a bootstrap failure as plain text.
+- **`0xc000027b` in `Microsoft.UI.Xaml.dll`** is a stowed exception: something threw inside
+  XAML. Causes seen so far:
+  - `XamlControlsResources` not merged in `App.xaml`, so any `ThemeResource` lookup fails.
+  - `ProgressRing` inside a virtualized `GridView` item template. Use a "Loading…" TextBlock.
+  - A handler fired during `InitializeComponent()` (for example `ComboBox SelectedIndex="0"` →
+    `SelectionChanged`) touching a field not yet assigned. Null-guard it.
+  - A `StaticResource` used outside the subtree whose `.Resources` defines it.
+  - An exception escaping a fire-and-forget call in a constructor (for example
+    `Directory.EnumerateFiles` on a missing folder, which throws immediately, not lazily).
+  - Self-contained Windows App SDK in a packaged build (see Packaging).
+- **Find the cause by bisection:** remove the newest XAML first, then add pieces back one at a
+  time, instead of auditing the whole file.
+- **If an unrelated WinUI app (Windows Terminal) also fails to start,** the session's Windows
+  App Runtime state is broken. Reboot; don't debug the code.
+
+## WinUI controls and theming
+
+- **Some controls ignore an instance `Background`/`BorderBrush`:** `ComboBox`, `Expander`,
+  `NumberBox` and `TextBox` when focused. Their template reads named theme keys instead.
+  - `ComboBox` and text controls: override the keys in the palette's ThemeDictionaries
+    (Bureau.Common `Palette.xaml` already does this).
+  - `Expander`: overrides had no effect in this SDK build, so hand-roll it from a `Button` and
+    a `Border`.
+  - Don't spend a second attempt guessing key names.
+- **`Button`'s PointerOver state replaces a custom `Background`** and becomes unreadable over
+  images. Use `IconButtonStyle`, which has no visual states.
+- **The DWM title bar doesn't follow the app's theme.** It needs `DWMWA_USE_IMMERSIVE_DARK_MODE`
+  (Bureau.Common `TitleBarTheme`).
+- **There are three icon slots and each needs its own wiring:**
+  - manifest logos for Start and the taskbar;
+  - `<ApplicationIcon>` for the exe's own icon;
+  - `AppWindow.SetIcon()` at runtime for the title bar, with a real `.ico` beside the exe.
+- **`ContentDialog` doesn't scroll its content.** Its template's ScrollViewer has vertical
+  scrolling disabled and clips. Wrap tall content in your own `ScrollViewer` without a
+  `MaxHeight`. Its usable width is about 496 px: 480 fits, 500 clipped.
+- **Only one `ContentDialog` can be open per window,** so `Hide()` the other one first.
+- **`ColorPicker`** in this SDK has no palette support (`IsColorPaletteVisible` does nothing).
+  Slideshow hand-rolled swatches.
+- **Win2D's XAML controls** (`CanvasAnimatedControl`, `CanvasControl`) don't compile in these
+  apps, from Win2D 1.2.0 through 1.4.0. Off-screen `CanvasRenderTarget` rendering works:
+  Slideshow shows its frames through a `WriteableBitmap` on a plain `Image`.
+- **Routed events bubble through buttons:**
+  - `DoubleTapped` on a container fires for two quick clicks on a child `Button`. Check
+    `OriginalSource` for a Button ancestor.
+  - `GridView` marks some keys handled before a `KeyDown` handler sees them (Enter,
+    Ctrl+arrows). Even a `KeyboardAccelerator` loses. Use
+    `AddHandler(KeyDownEvent, …, handledEventsToo: true)`.
+- **`x:Bind` with a `Converter` doesn't compile** when the code-behind root is a `Window`. Use
+  `{Binding}` there.
+
+## Strings and resources
+
+- **`x:Uid` keys need the property suffix** (`.Text`, `.Content`). A bare key renders blank with
+  no error. In a screenshot, blank and missing look the same, so check through UI Automation
+  by position, not by name.
+- **`.resw` isn't picked up by default.** Add `<PRIResource Include="Strings\**\*.resw" />` or
+  every lookup silently misses.
+- **A class library's strings sit under its own resource map** (`<Library>/Resources`). Its
+  code must use the two-argument `ResourceLoader` constructor. Its XAML `x:Uid` needs no
+  prefix.
+- **A static `ResourceLoader` field breaks unit tests for the whole class:** it throws under
+  the test host, and C# runs all static initializers together. Put pure, testable logic in its
+  own static class.
+- **Reported versions are often wrong:**
+  - The Windows App SDK version can't be read at runtime; `Microsoft.UI.Xaml`'s assembly
+    version is stuck. Keep a hand-maintained constant (`ProblemReport.WindowsAppSdkVersion`).
+  - The app version must come from the entry assembly. In a library, `GetExecutingAssembly()`
+    returns the library.
+- **Release builds embed every `.xbf` in `resources.pri`,** so missing `.xbf` files in a
+  Release MSIX are normal.
+
+## Images
+
+- **Decode with `ExifOrientationMode.IgnoreExifOrientation`** wherever the app applies rotation
+  itself; otherwise EXIF rotation happens twice. Mirrored EXIF values (2, 4, 5, 7) are treated
+  as unrotated.
+- **The WinRT JPEG encoder accepts only `Bgra8`.** For greyscale, convert to Gray8 and back.
+- **Missing optional codecs fail with `0x88982F50`** (`WINCODEC_ERR_COMPONENTNOTFOUND`). HEIC
+  needs two Store packages (HEIF Image Extensions *and* an HEVC decoder); WEBP needs one.
+
+## Files, pickers and data
+
+- **The Save picker creates an empty file the moment a location is picked.** Remove it if the
+  save fails or is cancelled, but only if it's still empty.
+- **A suggested file name that matches a visible folder name** makes the Save dialog open that
+  folder instead of saving. Use date stamps.
+- **`%LOCALAPPDATA%` is not redirected for a packaged full-trust app** and survives uninstall.
+  This was verified in both apps. Use `ApplicationData` when packaged (`AppDataFolders` in each
+  app). An app that already shipped with the raw path needs a one-time move on first launch
+  (ClickTo: PDF 1.0.2 has one).
+- **`Remove-AppxPackage` deletes the package's `LocalState`.** It doesn't touch raw
+  `%LOCALAPPDATA%`.
+
+## Packaging (MSIX) and deployment
+
+These form one chain; each fix's symptom led to the next.
+1. **Set `WindowsAppSDKSelfContained` to `false` explicitly.** Leaving it out means true, and
+   the packaged app crashes with `0xc000027b`.
+2. **Framework-dependent mode needs** a `PackageReference` to `Microsoft.WindowsAppSDK.Runtime`
+   at the same version.
+3. **`WindowsPackageType=None`** (kept for the `dotnet run` loop) turns on the unpackaged
+   bootstrapper, and the packaged app then exits silently. Set
+   `WindowsAppSdkBootstrapInitialize=false` in the wapproj's publish profile (`win-x64.pubxml`).
+4. **The manifest needs a `PackageDependency`** on `Microsoft.WindowsAppRuntime.2`, or startup
+   fails with `REGDB_E_CLASSNOTREG`.
+
+Also:
+- **The wapproj puts each project in its own subfolder** of the package, not one flat folder.
+  The manifest's `com:Class Path` and the shell extension's exe lookup must include the
+  subfolder.
+- **`Add-AppxPackage` refuses the same version with different contents** (`0x80073CFB`), and
+  `-ForceUpdateFromAnyVersion` doesn't help. Bump the version, or `Remove-AppxPackage` then
+  `Add-AppxPackage`.
+  - Check the *installed* version with `Get-AppxPackage`; it can be ahead of git.
+- **`0x80073D02` naming unrelated running apps** is a false alarm caused by passing VCLibs as a
+  dependency. Drop it. Never close the user's apps to get past it.
+- **`Add-AppxPackage -Register <loose>\AppxManifest.xml`** installs without signing: a quick
+  "does it work packaged" check.
+- **A signed install needs the dev cert in `LocalMachine\TrustedPeople`,** which needs
+  elevation. The Claude session isn't elevated, so hand that one command to the user. The cert
+  password is not kept in this repo.
+
+## Shell extension
+
+- **Register for every item and decide in `GetState`.** A verb registered per file type is
+  dropped by Explorer for mixed selections before `GetState` runs. Use `ItemType Type="*"` plus
+  `Type="Directory"`.
+  - `Directory` is only valid under the `desktop5` schema, not `desktop4`.
+- **A packaged full-trust exe can't be started with `ShellExecute`** (`ERROR_NOT_SUPPORTED`).
+  Activate it by AUMID through `IApplicationActivationManager`, after
+  `CoAllowSetForegroundWindow`, or it opens behind Explorer.
+- **A stale `regsvr32` (HKCU) registration of the same CLSID hides the packaged one.**
+  `regsvr32 /u` the dev DLL before testing an installed MSIX.
+- **Testing it:**
+  - Call the COM object directly from a small C# harness (`CoCreateInstance`, then
+    `GetTitle`/`GetState`/`Invoke`); that beats clicking Explorer menus. It works only against
+    an HKCU dev registration, not a packaged one (`REGDB_E_CLASSNOTREG`).
+  - Declare `IShellItemArray` as a real `[ComImport]` interface, not `object`.
+- **Rebuilding the DLL while Explorer has it loaded** fails with `LNK1168`. Restarting Explorer
+  is fine.
+
+## Build toolchain
+
+- **`.csproj` projects build with `dotnet`.** The `.vcxproj` and `.wapproj` need VS2022's own
+  `MSBuild.exe` (`…\2022\Community\MSBuild\Current\Bin\MSBuild.exe`).
+- **Never run `-t:Restore` on the wapproj** (`NU1201`).
+- **`error NETSDK1047` from the wapproj build is harmless** if the `… -> ….msix` line appears.
+  It comes back after a plain `dotnet build`; `dotnet restore <App>.csproj -r win-x64` before
+  MSBuild avoids it.
+- **In Git Bash,** use `-p:`/`-t:` switches, not `/p:` (path conversion mangles them), or set
+  `MSYS_NO_PATHCONV=1`.
+- **`error C1853` after a VS update** means stale precompiled headers. `/t:Clean` the vcxproj.
+- **A Release MSIX** lands in `AppPackages\<Package>_<ver>_x64_Test\`. Upload only the `.msix`
+  to Partner Center, which re-signs it.
+- **Line endings:** repo files are LF. Python text-mode writes on Windows, and PowerShell
+  `Get-Content | Set-Content`, turn them into CRLF and the diff into a whole-file rewrite. Use
+  the Edit tool, or `newline=""`, and check `git diff --stat`.
+
+## Testing the running app safely
+
+The user's real desktop is live. Mistakes here have screenshotted their browser and their
+email.
+- **Never force-kill a WinUI process.** It can corrupt the session's Windows App Runtime state
+  for every app until a reboot. Close gracefully: UI Automation `WindowPattern.Close()`,
+  `CloseMainWindow()`, or `WM_CLOSE` to *each* top-level window. Don't put a timeout on
+  `dotnet run`.
+- **Drive the app without focusing it:** UI Automation `InvokePattern`, `ExpandCollapsePattern`
+  and `ScrollPattern` work on a window in the background. Find controls by
+  `AutomationProperties.Name` or AutomationId.
+- **Screenshots:** use `PrintWindow(hwnd, hdc, 2)` (`PW_RENDERFULLCONTENT`). It captures the
+  window's full content even while it is behind other windows.
+  - Don't use `CopyFromScreen`. It captures whatever is on top.
+  - Never force a window to the front (`SetForegroundWindow` tricks, `AttachThreadInput`). If
+    you must, ask first.
+- **Before touching any window handle,** confirm it belongs to the app's process
+  (`GetWindowThreadProcessId`). A stale handle has pointed at the user's browser.
+- **Launching:**
+  - The installed app: `shell:AppsFolder\<PackageFamilyName>!App`.
+  - With arguments: `IApplicationActivationManager`.
+  - Check which build is running from `Get-Process … .Path`: `WindowsApps` is the installed
+    one, `bin\…` is the dev one.
+- **The Microsoft Store window** belongs to `ApplicationFrameHost`. Find it by its title, not
+  by process name.
+- **Clean, stock-PC checks** (missing codecs, Store screenshots) happen in the user's clean
+  Windows 11 VM, which only the user can reach.
+
+## Store submission (Partner Center)
+
+- **Copy identity values from Product identity** byte for byte: Name, Publisher (shared by all
+  ClickTo apps) and PublisherDisplayName.
+- **Properties:**
+  - Untick "PC" under Windows Mixed Reality.
+  - Set Keyboard and Mouse under *Recommended* only.
+- **Keywords:** at most 21 words across all 7 terms.
+- **The support email field rejects a trailing space.**
+- **The `runFullTrust` justification box** cuts off silently at about 400 characters.
+- **Notes for Certification** has its own easy-to-miss "Save description" link. Put the
+  reviewer's test steps there.
+- **Privacy policies** live in the public `The-Bureau-of-Stuff/privacy-policies` repo, one
+  folder per app, served by GitHub Pages. Before pasting a URL, grep for stale code names.
