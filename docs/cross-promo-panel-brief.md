@@ -176,8 +176,9 @@ with the licences collapsed, so the Expander alone would not have removed it. Th
 the inner `ScrollViewer` altogether: ContentDialog's own template already limits the dialog to the
 window and scrolls when it must, without overlaying the content.
 
-**Width:** content is 500 px, ContentDialog's maximum (548 px minus its padding). The three
-trouble buttons need it; at the old 420 px, "Copy diagnostic info" did not fit a third.
+**Width:** content is 480 px, just inside ContentDialog's 548 px maximum (500 px, the arithmetic
+limit, clipped a few pixels on the right in practice). The three trouble buttons need it; at the
+old 420 px, "Copy diagnostic info" would not fit a third.
 
 ### Acceptance criteria for the dialog
 

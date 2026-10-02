@@ -8,10 +8,12 @@
 
     <!-- Layout per docs/cross-promo-panel-brief.md §8. No inner ScrollViewer: ContentDialog's own
          template already caps the dialog at the window height and scrolls when it must; a fixed
-         MaxHeight here is what used to force a scrollbar over the buttons. 500 is the widest the
-         content gets (ContentDialog's 548 max width minus its padding) and the trouble buttons need
-         it. Close (DefaultButton) is deliberately the only accent control. -->
-    <StackPanel Spacing="20" Width="500">
+         MaxHeight here is what used to force a scrollbar over the buttons. Width 480 sits just
+         inside ContentDialog's 548 px maximum: 500 looked like the arithmetic limit (548 minus
+         2 x 24 padding) but measured clipped by a few pixels on the right, borders included. The
+         trouble buttons need about this much. Close (DefaultButton) is deliberately the only
+         accent control. -->
+    <StackPanel Spacing="20" Width="480">
         <Grid ColumnSpacing="12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
