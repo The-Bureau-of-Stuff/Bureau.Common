@@ -34,6 +34,17 @@ detail lives. `<Name>` is the app's code name, for example `ClickToImages`.
   - `git submodule add https://github.com/The-Bureau-of-Stuff/Bureau.Common.git external/Bureau.Common`;
   - add its project to the `.sln`;
   - add a `ProjectReference` from `<Name>.App`.
+- [ ] **`.claude/settings.json`:** copy from ClickToSlideshow. It sets `defaultMode` to
+      `acceptEdits` and pre-approves the build, test and git commands, so a long run isn't
+      interrupted. Keep its three guards: `Add-AppxPackage` and `regsvr32` stay in **ask**,
+      because those are the steps that must not run in two sessions at once; `taskkill` and
+      `Stop-Process` are **denied**, because force-killing a WinUI app can break Windows App
+      Runtime machine-wide; `git push` is **denied**, so pushes stay a human decision. Deny beats
+      everything else, including a hook.
+- [ ] **`build.ps1` at the repo root:** a thin wrapper around the VS2022 `MSBuild.exe` invocation
+      for the vcxproj and wapproj. The long quoted absolute path matches permission rules badly,
+      so wrapping it is what stops MSBuild prompting on every build — and it keeps both sessions
+      building identically.
 - [ ] **App `CLAUDE.md`:**
   - Copy the "Shared code: Bureau.Common", "Key Conventions" and "Code standards" sections from
     an existing app.
