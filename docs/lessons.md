@@ -25,6 +25,10 @@ any app, add it here (see `family-context.md`).
   time, instead of auditing the whole file.
 - **If an unrelated WinUI app (Windows Terminal) also fails to start,** the session's Windows
   App Runtime state is broken. Reboot; don't debug the code.
+- **A launch that fails before the window exists leaves a headless process.** The
+  unhandled-exception handler sets `Handled = true` to keep the window alive, but with no window
+  there is nothing for the user to close. When the handler finds no window yet, call `Exit()`.
+  ClickTo: Images and ClickTo: Speech do this; ClickTo: Slideshow doesn't yet.
 
 ## WinUI controls and theming
 
@@ -60,6 +64,10 @@ any app, add it here (see `family-context.md`).
     `AddHandler(KeyDownEvent, …, handledEventsToo: true)`.
 - **`x:Bind` with a `Converter` doesn't compile** when the code-behind root is a `Window`. Use
   `{Binding}` there.
+- **Name a list item at its `DataTemplate`'s root.** Without `AutomationProperties.Name` on the
+  root element, a `ListViewItem` or `ComboBoxItem` is announced by its class name
+  (`MyApp.ViewModels.DocumentItem`), and UI Automation can't find it by name. A name on an inner
+  element doesn't reach the item.
 - **Code after `await`, in a method started on the UI thread, resumes on the UI thread.** The
   generated `Main` installs `DispatcherQueueSynchronizationContext`, so there's no need to
   dispatch back.
@@ -109,6 +117,16 @@ any app, add it here (see `family-context.md`).
   (ClickTo: PDF 1.0.2 has one).
 - **`Remove-AppxPackage` deletes the package's `LocalState`.** It doesn't touch raw
   `%LOCALAPPDATA%`.
+- **`File.GetLastWriteTimeUtc` throws on a malformed path** (`IOException`), though it returns a
+  default date for a missing file. A path typed on a command line can be malformed, so an item
+  constructor that reads the date unguarded ends the launch instead of making an error item.
+  ClickTo: Slideshow's `SlideItem` constructor has this unguarded call.
+- **`StorageFile.GetFileFromPathAsync` with a relative path** throws `ArgumentException` "path
+  too long ... maximum length of -17xxxxxxxx", which points nowhere near the cause. Always pass
+  an absolute path.
+- **Decoding audio to WAV with `MediaTranscoder`:** `MediaEncodingProfile.CreateWav(High)` with
+  `ChannelCount = 1` fails at prepare with `FailureReason.Unknown`. The default profile (48 kHz
+  stereo) works; downmix afterwards.
 
 ## Packaging (MSIX) and deployment
 
@@ -163,6 +181,9 @@ Also:
     `GetTitle`/`GetState`/`Invoke`); that beats clicking Explorer menus. It works only against
     an HKCU dev registration, not a packaged one (`REGDB_E_CLASSNOTREG`).
   - Declare `IShellItemArray` as a real `[ComImport]` interface, not `object`.
+  - **To confirm a packaged verb appears** without touching Explorer's window, ask the shell:
+    `Shell.Application` → `NameSpace(folder).ParseName(file).Verbs()` lists it (its `GetState`
+    runs), headlessly, against the installed package.
 - **Rebuilding the DLL while Explorer has it loaded** fails with `LNK1168`. Restarting Explorer
   is fine.
 
@@ -171,6 +192,9 @@ Also:
 - **`.csproj` projects build with `dotnet`.** The `.vcxproj` and `.wapproj` need VS2022's own
   `MSBuild.exe` (`…\2022\Community\MSBuild\Current\Bin\MSBuild.exe`).
 - **Never run `-t:Restore` on the wapproj** (`NU1201`).
+- **The wapproj build doesn't restore the vcxproj's `PackageReference`s** (WIL), so the shell
+  extension fails with `C1083` on `wil/resource.h`. Restore the vcxproj on its own first; still
+  never the wapproj.
 - **`error NETSDK1047` from the wapproj build is harmless** if the `… -> ….msix` line appears.
   It comes back after a plain `dotnet build`; `dotnet restore <App>.csproj -r win-x64` before
   MSBuild avoids it.
@@ -185,6 +209,11 @@ Also:
 - **Line endings:** repo files are LF. Python text-mode writes on Windows, and PowerShell
   `Get-Content | Set-Content`, turn them into CRLF and the diff into a whole-file rewrite. Use
   the Edit tool, or `newline=""`, and check `git diff --stat`.
+- **`\uXXXX` escapes in C# source become the literal character** when written through the
+  Edit/Write tools or a Python heredoc: an invisible soft hyphen, or a private-use icon glyph.
+  After writing one, check with `grep -nP "[^\x00-\x7F]"`. Repairing with GNU `sed` has its own
+  trap: a backslash before `u` in a sed replacement means "uppercase the next character", so
+  escape the backslash, and check the bytes again afterwards.
 
 ## Testing the running app safely
 
@@ -197,6 +226,11 @@ email.
 - **Drive the app without focusing it:** UI Automation `InvokePattern`, `ExpandCollapsePattern`
   and `ScrollPattern` work on a window in the background. Find controls by
   `AutomationProperties.Name` or AutomationId.
+- **Attach UI Automation by handle, not by searching the desktop.**
+  `RootElement.FindFirst(Children, ProcessIdProperty)` took about 15 s per call on the dev
+  machine; `AutomationElement.FromHandle(process.MainWindowHandle)` took about 70 ms. A search by
+  name also returns the first match, often a label rather than the slider or list item beside it,
+  so pick the first match that supports the pattern you need (`TryGetCurrentPattern`).
 - **Screenshots:** use `PrintWindow(hwnd, hdc, 2)` (`PW_RENDERFULLCONTENT`). It captures the
   window's full content even while it is behind other windows.
   - Don't use `CopyFromScreen`. It captures whatever is on top.
