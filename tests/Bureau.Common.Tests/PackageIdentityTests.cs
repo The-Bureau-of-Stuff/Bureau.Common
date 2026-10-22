@@ -10,4 +10,12 @@ public class PackageIdentityTests
     {
         Assert.Null(PackageIdentity.FamilyName);
     }
+
+    // Same exception path as above. RatingPrompt relies on this being false, not throwing, so the
+    // dev loop never reaches the Store API.
+    [Fact]
+    public void IsFromStore_WhenUnpackaged_IsFalse()
+    {
+        Assert.False(PackageIdentity.IsFromStore);
+    }
 }

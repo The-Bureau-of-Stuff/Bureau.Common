@@ -22,4 +22,23 @@ internal static class PackageIdentity
             }
         }
     }
+
+    /// <summary>
+    /// Whether the app was installed from the Microsoft Store. False for a sideloaded or
+    /// developer-signed package and for the unpackaged dev loop.
+    /// </summary>
+    public static bool IsFromStore
+    {
+        get
+        {
+            try
+            {
+                return Package.Current.SignatureKind == PackageSignatureKind.Store;
+            }
+            catch (InvalidOperationException)
+            {
+                return false;
+            }
+        }
+    }
 }

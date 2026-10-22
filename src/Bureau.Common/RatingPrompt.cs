@@ -13,12 +13,16 @@ public static class RatingPrompt
     /// <summary>
     /// Shows the Store's own rate-and-review dialog, at most once per install. Call it only after
     /// a clean save — no error, no skipped files, no missing codec — so the prompt never reaches
-    /// someone the app just let down (growth-plan.md §1.1). Does nothing when unpackaged.
+    /// someone the app just let down (growth-plan.md §1.1). Does nothing unless the app came from
+    /// the Store.
     /// </summary>
     public static async Task RequestOnceAsync(Window window)
     {
-        // The Store API needs package identity; skipping here also keeps the dev loop quiet.
-        if (PackageIdentity.FamilyName is null)
+        // RequestRateAndReviewAppAsync crashes a sideloaded, developer-signed package outright: an
+        // access violation inside Windows.ApplicationModel.Store.dll that no catch can stop
+        // (ClickTo: Images 0.7, before its first Store release, on every first clean save).
+        // Unpackaged, the API has no package identity at all. Neither can be rated anyway.
+        if (!PackageIdentity.IsFromStore)
         {
             return;
         }

@@ -29,6 +29,12 @@ any app, add it here (see `family-context.md`).
   unhandled-exception handler sets `Handled = true` to keep the window alive, but with no window
   there is nothing for the user to close. When the handler finds no window yet, call `Exit()`.
   ClickTo: Images and ClickTo: Speech do this; ClickTo: Slideshow doesn't yet.
+- **`0xc0000005` in `Windows.ApplicationModel.Store.dll` straight after a save** is the Store
+  rating prompt. `StoreContext.RequestRateAndReviewAppAsync` kills a sideloaded,
+  developer-signed package outright (ClickTo: Images 0.7, before its first Store release), and
+  no `catch` can stop a native access violation. `RatingPrompt` now returns early unless
+  `Package.Current.SignatureKind` is `Store`, so a local test build never shows the prompt;
+  only a Store install can show that it still works.
 
 ## WinUI controls and theming
 
