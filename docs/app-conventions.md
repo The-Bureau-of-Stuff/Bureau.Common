@@ -200,6 +200,7 @@ Every app keeps a user-facing `RELEASE_NOTES.md` at the repo root (see ClickTo: 
 
 ## Code style
 
-Each app's `CLAUDE.md` has the C# and C++ conventions (Allman braces, 4-space indent, comments
-that explain why) and the "Code standards" section. Keep them identical across apps; if one
-changes, change it everywhere.
+The C# and C++ conventions (Allman braces, 4-space indent, comments that explain why) are in
+`family-context.md` → "Code style". General code standards (naming, function splitting, comments,
+tests, etc.) load from user scope; each app's `CLAUDE.md` keeps only repo-specific additions
+(sibling repos to search, the jscpd command).
