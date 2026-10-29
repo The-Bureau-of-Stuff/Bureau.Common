@@ -54,7 +54,7 @@ Top to bottom (both apps):
      skipped: a.txt, b.png". A lone duplicate reads "Skipped report.docx: already added"; in a
      list, each duplicate is "already added: report.docx". Use separate resw strings for one and
      for many, never "(s)" or plurals built in code. (Decided by Gavin, 2026-10-29. First in
-     ClickTo: Speech 0.7.14; Images still says "{0} item(s) skipped" and will be brought in line.)
+     ClickTo: Speech 0.7.14; ClickTo: Images follows it from 0.7.6, and its export warning from 0.7.7.)
    - The success message after a save carries **Open** and **Show in folder** actions.
 6. **Add button**: every list that takes files gets Bureau.Common's `Messages/AddButton`, the
    round accent **+**, and drag-and-drop of those files onto the window.
