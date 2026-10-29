@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Bureau.Common.About;
+using Bureau.Common.Messages;
 
 namespace Bureau.Common.Tests;
 
@@ -56,6 +57,23 @@ public partial class ResourceKeyTests
             Assert.True(File.Exists(Path.Combine(LibraryDirectory, "Assets", "AppIcons", app.IconFileName)),
                 $"Missing icon {app.IconFileName}");
         }
+    }
+
+    // The name is all a screen reader has to tell the row types apart, so a new severity without
+    // one would be announced as nothing.
+    [Fact]
+    public void EveryMessageSeverity_HasAName()
+    {
+        foreach (MessageSeverity severity in Enum.GetValues<MessageSeverity>())
+        {
+            Assert.Contains(MessageBar.SeverityNameKey(severity), ReswKeys);
+        }
+    }
+
+    [Fact]
+    public void AddButton_HasADefaultName()
+    {
+        Assert.Contains(AddButton.DefaultNameKey, ReswKeys);
     }
 
     [GeneratedRegex("x:Uid=\"([^\"]+)\"")]

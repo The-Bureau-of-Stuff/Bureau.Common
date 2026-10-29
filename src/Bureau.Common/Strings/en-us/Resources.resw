@@ -57,4 +57,23 @@
     <value>If you can, please attach the latest log file too: About &gt; Having trouble? &gt; Open logs folder.</value>
     <comment>Last line of the problem-report email body. mailto: links can't attach files, so this asks rather than promising the log was sent.</comment>
   </data>
+
+  <!-- Message bar. The severity names are what a screen reader says for each row's icon, which
+       is the only thing that shows the type apart from its colour. -->
+  <data name="MessageSeverityError" xml:space="preserve"><value>Error</value></data>
+  <data name="MessageSeverityWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="MessageSeveritySuccess" xml:space="preserve"><value>Success</value></data>
+  <data name="MessageSeverityInfo" xml:space="preserve"><value>Information</value></data>
+  <data name="MessageAnnouncementFormat" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>Read out by a screen reader when a message appears. {0} = the type (Error, Warning, ...), {1} = the message.</comment>
+  </data>
+  <data name="MessageCloseButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Close</value></data>
+  <data name="MessageCloseButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Close</value></data>
+
+  <!-- Add button -->
+  <data name="AddButtonDefaultName" xml:space="preserve">
+    <value>Add files</value>
+    <comment>Tooltip and screen-reader name of the round "+" button until the app gives it its own, such as "Add PDFs".</comment>
+  </data>
 </root>

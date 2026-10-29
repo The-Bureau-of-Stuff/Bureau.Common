@@ -23,6 +23,10 @@
             <SolidColorBrush x:Key="AppTileBackgroundBrush" Color="#3B3B3B"/>
             <SolidColorBrush x:Key="AppTileBorderBrush" Color="#545454"/>
             <SolidColorBrush x:Key="AppThumbnailEdgeBrush" Color="#606060"/>
+            <!-- Messages/MessageBar: the panel surface, with a stronger edge because it floats over
+                 tiles of much the same grey. -->
+            <StaticResource x:Key="AppMessageBarBackgroundBrush" ResourceKey="AppPanelBackgroundBrush"/>
+            <SolidColorBrush x:Key="AppMessageBarBorderBrush" Color="#5C5C5C"/>
 
             <!-- Framework-key overrides, dark only — Light keeps the system default, so these two
                  are intentionally absent from the Light dictionary below. -->
@@ -73,6 +77,8 @@
             <SolidColorBrush x:Key="AppTileBackgroundBrush" Color="#FFFFFF"/>
             <SolidColorBrush x:Key="AppTileBorderBrush" Color="#E0E0E0"/>
             <SolidColorBrush x:Key="AppThumbnailEdgeBrush" Color="#DCDCE0"/>
+            <StaticResource x:Key="AppMessageBarBackgroundBrush" ResourceKey="AppPanelBackgroundBrush"/>
+            <SolidColorBrush x:Key="AppMessageBarBorderBrush" Color="#C8C8C8"/>
 
             <StaticResource x:Key="ExpanderHeaderBackground" ResourceKey="AppPanelBackgroundBrush"/>
             <StaticResource x:Key="ExpanderContentBackground" ResourceKey="AppPanelBackgroundBrush"/>

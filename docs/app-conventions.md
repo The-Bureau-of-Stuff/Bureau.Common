@@ -39,13 +39,57 @@ Top to bottom (both apps):
 4. **Content area**, filling the rest. Its **empty state** is centred:
    - a 48 px glyph and one line of text, both in `TextFillColorSecondaryBrush`;
    - one accent button ("Choose images…", "Choose a folder…").
-5. **Floating bottom stack**, overlaid on the content rather than in a grid row, so the
-   content never shifts when something opens:
-   - a Warning `InfoBar` for skipped files;
-   - a Success `InfoBar` with **Open** and **Show in folder** buttons;
-   - the error text.
-   - PDF also has a round accent **+** button (corner radius 24) for adding more, stacked above
-     the InfoBars so an open bar pushes it up instead of covering its close button.
+5. **Message bar**: Bureau.Common's `Messages/MessageBar`, overlaid on the bottom of the
+   content rather than in a grid row, so the content never shifts when a message appears. Give
+   it `VerticalAlignment="Bottom"` and `Margin="12,8"`.
+   - **Every message goes through it: never loose text, never an app's own `InfoBar`.** Saved,
+     skipped, copied and errors alike, so every app shows them the same way.
+   - `Messages.Show(key, MessageSeverity.Warning, text, actions...)` adds a row with an icon for
+     its type, the text and any buttons (`MessageAction`); a row already showing with the same
+     key is replaced in place. `Messages.Close(key)` closes one row; each row also has its own
+     close button. The bar hides when it has no rows.
+   - Use one key per kind of message ("skipped", "saved", "error"), so a second error replaces
+     the first rather than piling up. Write each message as a whole sentence: rows have no title.
+   - The success message after a save carries **Open** and **Show in folder** actions.
+6. **Add button**: every list that takes files gets Bureau.Common's `Messages/AddButton`, the
+   round accent **+**, and drag-and-drop of those files onto the window.
+   - **Adding never replaces.** The +, the empty state's choose button and a drop all add to
+     what is loaded, after it, keeping its edits.
+   - **Duplicates are skipped, with a message:** a file already loaded (same full path, ignoring
+     case) isn't added again, and the skipped row lists it ("already added: report.pdf"). Never
+     silently: the user should know why nothing appeared. (Decided by Gavin for every app, 0.7.4.)
+     - **Exception: ClickTo: Slideshow allows repeats.** Showing one picture twice in a slideshow
+       is a real choice, so Slideshow adds a repeat as a new item and says nothing.
+   - **Folders expand one level, like the shell menu:** a dropped or added folder gives the
+     supported files directly inside it. Its other files go to the skipped row, subfolders are
+     ignored (not listed as skipped), and a folder with nothing usable directly inside is skipped
+     by its own name. Mirror the app's own shell extension so every route agrees.
+   - Dropped files the app can't take go to the skipped row of the message bar, as at launch.
+   - Hidden on the empty state, which has its own choose button; shown once anything is loaded.
+   - **It sits above the message bar, never under it.** Place it where it rests with no message
+     (bottom-right of its list; `Margin="0,0,24,8"` clears a full-width list's scroll bar,
+     `Margin="0,0,12,8"` a file-list column's) and set
+     `KeepAbove="{x:Bind Messages}"`. When a message would cover it, it rises to 8 px above the
+     bar and settles back when the bar closes. Because it measures the bar rather than sharing a
+     stack with it, it works over one panel (Speech's Documents column) as well as over the
+     whole window. Declare it before the bar in XAML.
+   - Give it its own tooltip and name through `x:Uid` ("Add PDFs"); the default is "Add files".
+   - First in ClickTo: Images 0.7.3; PDF's own hand-built + predates it.
+7. **File list on the left** for apps whose files each hold a lot of content (Speech's documents,
+   Images' PDFs). Once anything is loaded, the content area splits into a fixed 340 px column
+   holding the file list and the content on the right; the empty state stays as in item 4, with
+   no list. Apps whose files are the content (PDF's and Slideshow's tiles) keep one grid.
+   - The list sits under a section header ("DOCUMENTS", "PDFS") and is a `ListView` with
+     `CanReorderItems`. Each row is a tile-coloured card (`AppTileBackgroundBrush`, corner radius
+     6): a drag handle (glyph `E76F`), the file name in SemiBold, a detail line in
+     `TextFillColorSecondaryBrush`, and a remove ✕ (`IconButtonStyle`, glyph `E711`).
+   - Dragging a row reorders the files and whatever depends on their order (Images' grid
+     sections and " (2)" naming). Reorder and remove are undo steps.
+   - **The shared + sits at the bottom-right of the list,** not over the content, and still
+     rises above the message bar, which spans the whole window. Give the list enough bottom
+     padding that its last row can scroll clear of the +.
+   - The list itself isn't shared: the apps' rows differ (Speech shows a format badge).
+   - First in ClickTo: Speech; Images 0.7.4 follows it.
 
 **Section headers** (Slideshow's SLIDES/AUDIO, and the About dialog):
 - SemiBold text in `TextFillColorSecondaryBrush`, with the capitals typed into the string.
@@ -113,7 +157,12 @@ any other dialog.
 - **Bad files:** a file that can't be read becomes an error item with a reason, never a crash.
   - A missing codec (HEIC, HEIF, WEBP, RAW) names what to install and links to
     `ms-windows-store://assoc/?FileExt=<ext>`.
-  - Files skipped at launch are listed in the Warning InfoBar.
+  - Files skipped at launch are listed in a Warning row of the message bar.
+- **Same-named sources into one folder:** when two source files with the same name (from
+  different folders) would write into one output folder, tell them apart the way Explorer does:
+  the first keeps its name, the second gets " (2)", the third " (3)", in load order. If outputs
+  still clash, the message must only suggest a fix that would actually work for the pair that
+  clashes: "add {name}" is no help when the names are already the same. (ClickTo: Images 0.7.1.)
 - **Local diagnostics:** an unhandled-exception handler logs the error and keeps the window
   alive. The log is a daily file, the newest 14 are kept, it is never sent anywhere, and About
   → Open logs folder opens it.

@@ -1,0 +1,94 @@
+<UserControl
+    x:Class="Bureau.Common.Messages.MessageBar"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:messages="using:Bureau.Common.Messages"
+    Visibility="Collapsed">
+
+    <!-- One neutral surface whatever the rows hold: the icon carries the type, and the text stays
+         in the normal text colour. The shadow lifts the bar off the content it floats over, which
+         in Light can be the same white as the bar. -->
+    <Border
+        Background="{ThemeResource AppMessageBarBackgroundBrush}"
+        BorderBrush="{ThemeResource AppMessageBarBorderBrush}"
+        BorderThickness="1"
+        CornerRadius="4"
+        Padding="12,4,4,4"
+        Translation="0,0,16">
+        <Border.Shadow>
+            <ThemeShadow/>
+        </Border.Shadow>
+        <ItemsControl x:Name="RowsList">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="messages:Message">
+                    <Grid ColumnSpacing="12" MinHeight="40">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- InfoBar's own icon: a filled circle in the severity colour with the
+                             symbol knocked out of it. One circle per severity, each with a real
+                             ThemeResource, so the colour follows a live theme change; a brush
+                             looked up in code would keep the theme it started in. The symbol is
+                             a TextBlock, not a FontIcon, because a FontIcon has no automation
+                             peer to carry the type's name. -->
+                        <Grid VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xF136;" FontSize="16"
+                                      Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                      Visibility="{x:Bind messages:MessageBar.ShownFor(Severity, 'Error')}"/>
+                            <FontIcon Glyph="&#xF136;" FontSize="16"
+                                      Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                                      Visibility="{x:Bind messages:MessageBar.ShownFor(Severity, 'Warning')}"/>
+                            <FontIcon Glyph="&#xF136;" FontSize="16"
+                                      Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                                      Visibility="{x:Bind messages:MessageBar.ShownFor(Severity, 'Success')}"/>
+                            <FontIcon Glyph="&#xF136;" FontSize="16"
+                                      Foreground="{ThemeResource AccentFillColorDefaultBrush}"
+                                      Visibility="{x:Bind messages:MessageBar.ShownFor(Severity, 'Info')}"/>
+                            <TextBlock
+                                Text="{x:Bind messages:MessageBar.SeverityGlyph(Severity)}"
+                                FontFamily="{ThemeResource SymbolThemeFontFamily}"
+                                FontSize="16"
+                                Foreground="{ThemeResource TextFillColorInverseBrush}"
+                                AutomationProperties.Name="{x:Bind messages:MessageBar.SeverityName(Severity)}"/>
+                        </Grid>
+
+                        <TextBlock
+                            Grid.Column="1"
+                            Text="{x:Bind Text}"
+                            TextWrapping="Wrap"
+                            VerticalAlignment="Center"
+                            Margin="0,6"/>
+
+                        <ItemsControl Grid.Column="2" ItemsSource="{x:Bind Actions}" VerticalAlignment="Center">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="8"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="messages:MessageAction">
+                                    <Button Content="{x:Bind Label}" Click="ActionButton_Click"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Button
+                            x:Uid="MessageCloseButton"
+                            Grid.Column="3"
+                            VerticalAlignment="Center"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="8"
+                            Click="CloseButton_Click">
+                            <FontIcon Glyph="&#xE711;" FontSize="12"/>
+                        </Button>
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Border>
+</UserControl>
