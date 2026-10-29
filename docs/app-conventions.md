@@ -50,6 +50,11 @@ Top to bottom (both apps):
      close button. The bar hides when it has no rows.
    - Use one key per kind of message ("skipped", "saved", "error"), so a second error replaces
      the first rather than piling up. Write each message as a whole sentence: rows have no title.
+   - **Skipped wording, never "(s)":** one item reads "Skipped notes.txt"; several read "2 files
+     skipped: a.txt, b.png". A lone duplicate reads "Skipped report.docx: already added"; in a
+     list, each duplicate is "already added: report.docx". Use separate resw strings for one and
+     for many, never "(s)" or plurals built in code. (Decided by Gavin, 2026-10-29. First in
+     ClickTo: Speech 0.7.14; Images still says "{0} item(s) skipped" and will be brought in line.)
    - The success message after a save carries **Open** and **Show in folder** actions.
 6. **Add button**: every list that takes files gets Bureau.Common's `Messages/AddButton`, the
    round accent **+**, and drag-and-drop of those files onto the window.
@@ -58,6 +63,7 @@ Top to bottom (both apps):
    - **Duplicates are skipped, with a message:** a file already loaded (same full path, ignoring
      case) isn't added again, and the skipped row lists it ("already added: report.pdf"). Never
      silently: the user should know why nothing appeared. (Decided by Gavin for every app, 0.7.4.)
+     - A duplicate skip doesn't hold back the rating prompt (see Behaviour → Rating prompt).
      - **Exception: ClickTo: Slideshow allows repeats.** Showing one picture twice in a slideshow
        is a real choice, so Slideshow adds a repeat as a new item and says nothing.
    - **Folders expand one level, like the shell menu:** a dropped or added folder gives the
@@ -168,6 +174,10 @@ any other dialog.
   → Open logs folder opens it.
 - **Rating prompt:** `RatingPrompt.RequestOnceAsync` is called only after a save the user
   started that had no errors and no skipped files.
+  - An "already added" skip doesn't count: it isn't a failure. A skipped unsupported or
+    unreadable file holds the prompt back for the rest of the session, even after a later clean
+    add. (Decided by Gavin, 2026-10-29. Speech 0.7.14 `MainViewModel.HasLoadProblems()`;
+    Images 0.7.5. Slideshow allows repeats, so has no duplicate skips.)
 
 **So far only in ClickTo: PDF; bring these to the others:**
 - **Enter** anywhere in the window runs the primary action.
