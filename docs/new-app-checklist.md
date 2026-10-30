@@ -41,6 +41,11 @@ detail lives. `<Name>` is the app's code name, for example `ClickToImages`.
       `Stop-Process` are **denied**, because force-killing a WinUI app can break Windows App
       Runtime machine-wide; `git push` is in **ask**, so every push is a human decision. Deny
       beats everything else, including a hook.
+- [ ] **`.claude/hooks/format-and-lint.sh` and `.clang-tidy`:** copy both from ClickToSlideshow,
+      and the `hooks` block in its `settings.json` with them. The hook formats and lints the one
+      file just edited, on every Edit/Write; every tool it calls is guarded by `command -v`, so
+      it is repo-agnostic and copies unchanged. Its linter output reaches the session as context
+      in the same turn, which is the point of running it per edit rather than per commit.
 - [ ] **`build.ps1` at the repo root:** a thin wrapper around the VS2022 `MSBuild.exe` invocation
       for the vcxproj and wapproj. The long quoted absolute path matches permission rules badly,
       so wrapping it is what stops MSBuild prompting on every build — and it keeps both sessions

@@ -155,6 +155,7 @@ Also:
   `-ForceUpdateFromAnyVersion` doesn't help. Bump the version, or `Remove-AppxPackage` then
   `Add-AppxPackage`.
   - Check the *installed* version with `Get-AppxPackage`; it can be ahead of git.
+  - The usual culprit is a spike or earlier build left installed. The error names neither fact.
 - **`0x80073D02` naming unrelated running apps** is a false alarm caused by passing VCLibs as a
   dependency. Drop it. Never close the user's apps to get past it.
 - **`Add-AppxPackage -Register <loose>\AppxManifest.xml`** installs without signing: a quick
@@ -162,6 +163,14 @@ Also:
 - **A signed install needs the dev cert in `LocalMachine\TrustedPeople`,** which needs
   elevation. The Claude session isn't elevated, so hand that one command to the user. The cert
   password is not kept in this repo.
+- **One dev certificate covers the whole family.** Every app is published under the same
+  Publisher (`CN=6ACAA7C7-…`), and MSIX signing only requires the certificate's Subject to match
+  the manifest's Publisher — so there is nothing app-specific about it. Don't create one per app:
+  that just leaves several certs with identical Subjects and no way to tell them apart.
+- **If the `.pfx` has a password,** the build can't use it unquestioned and the password must not
+  go in the repo. Import the cert into `CurrentUser\My` and sign by thumbprint instead
+  (`build.ps1 -CertificateThumbprint <hash>`). Find it with
+  `Get-ChildItem Cert:\CurrentUser\My | Where-Object Subject -match '6ACAA7C7'`.
 
 ## Shell extension
 
@@ -220,6 +229,13 @@ Also:
   After writing one, check with `grep -nP "[^\x00-\x7F]"`. Repairing with GNU `sed` has its own
   trap: a backslash before `u` in a sed replacement means "uppercase the next character", so
   escape the backslash, and check the bytes again afterwards.
+- **Script execution is disabled on this machine.** Run repo scripts as
+  `powershell -ExecutionPolicy Bypass -File ./build.ps1`. A bare `powershell -File ./build.ps1`
+  fails, and the permission allow-rule has to contain the `-ExecutionPolicy Bypass` text too,
+  because rules match the command as written.
+- **Windows PowerShell 5 reads a BOM-less UTF-8 `.ps1` as ANSI,** so any non-ASCII character in
+  a script comes out mangled. Keep `.ps1` files ASCII-only, or save them as UTF-8 with BOM.
+  PowerShell 7 doesn't have this problem, which is how it survives a local test and fails later.
 
 ## Testing the running app safely
 
