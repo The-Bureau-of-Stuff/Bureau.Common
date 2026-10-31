@@ -28,8 +28,9 @@ Top to bottom (both apps):
    - **Left: working tools.** Undo, a Sort `SplitButton`, and app tools (PDF: a zoom slider;
      Slideshow: Open). Style them with `AppToolbarButtonBackgroundBrush`/`BorderBrush`.
    - **Right:** any status text (for example the page count), then **the primary action**,
-     then the **ⓘ About button** at the far right. The About button uses `IconButtonStyle` and
-     glyph `E946`.
+     then Bureau.Common's **? `HelpButton`**, then the **ⓘ About button** at the far right. The
+     About button uses `IconButtonStyle` and glyph `E946`; `HelpButton` draws itself to match
+     (see "Help" below).
    - The primary action is the only `AccentButtonStyle` button in the toolbar: Save in PDF,
      Play in Slideshow.
 2. **Options panel**, collapsed by default. Hand-rolled, not an `Expander`: a `Button` header
@@ -64,8 +65,10 @@ Top to bottom (both apps):
      case) isn't added again, and the skipped row lists it ("already added: report.pdf"). Never
      silently: the user should know why nothing appeared. (Decided by Gavin for every app, 0.7.4.)
      - A duplicate skip doesn't hold back the rating prompt (see Behaviour → Rating prompt).
-     - **Exception: ClickTo: Slideshow allows repeats.** Showing one picture twice in a slideshow
-       is a real choice, so Slideshow adds a repeat as a new item and says nothing.
+     - **Exception: ClickTo: Slideshow allows repeats.** The same photo or music track twice in
+       a show can be deliberate (a photo that opens and closes it, a track played again), so
+       Slideshow adds a repeat as a new item and says nothing. It is the family's only
+       exception, and on purpose: don't "fix" it to skip duplicates.
    - **Folders expand one level, like the shell menu:** a dropped or added folder gives the
      supported files directly inside it. Its other files go to the skipped row, subfolders are
      ignored (not listed as skipped), and a folder with nothing usable directly inside is skipped
@@ -140,6 +143,61 @@ pointed at a dead page but the project is MIT.
 Only one `ContentDialog` can be open per window, so `Hide()` the About dialog before showing
 any other dialog.
 
+## Help
+
+Every app ships offline Help: the **?** button beside About and **F1**, both opening Bureau.Common's
+`Help/HelpWindow`. Its topics are listed on the left and the chosen one's text shows on the right.
+It is a separate window, not a dialog, so it can stay open beside the app while the user works.
+(Decided by Gavin for every app; first in ClickTo: Slideshow 1.0.2.)
+
+**Adopting it:**
+- In the toolbar, put `<help:HelpButton Click="HelpButton_Click"/>` just before the About
+  button (`xmlns:help="using:Bureau.Common.Help"`). It brings its own glyph (`E9CE`), style,
+  tooltip and screen-reader name ("Help (F1)").
+- Keep the topic keys in a small public static class of their own (Slideshow's `HelpTopicKeys`),
+  not on the window class, so a test can read them without starting WinUI.
+- Show it from one method that both the button and F1 call:
+  ```csharp
+  private void ShowHelp() => HelpWindow.Show(
+      this,
+      ResourceLoader.GetString("WindowTitle"),    // the product name; the title reads "<name> Help"
+      HelpTopics.Load(ResourceLoader.GetString, HelpTopicKeys.InOrder));
+  ```
+- After `InitializeComponent`, call `HelpKey.Attach(RootGrid, ShowHelp)` on the **main window
+  only**.
+
+**Topics:**
+- Every topic is two strings in the **app's own** `Strings/en-us/Resources.resw`:
+  `<Key>Title` and `<Key>Body` (for example `HelpGettingStartedTitle`). The list shows them in
+  the order of the keys passed in. Bureau.Common's resw holds only the window's chrome.
+- Bodies are plain text. Line breaks are kept, and a blank line separates paragraphs. No links:
+  Help never opens a browser or anything online.
+- **Keyboard shortcuts go in a table,** written as `keys | action` lines (space, bar, space).
+  The text line directly above a run of rows, with no blank line between, is that group's
+  heading; leave a blank line before the next group. The window shows the keys as key caps in
+  one column, aligned across the whole topic, and a screen reader reads each row as "keys,
+  action". A bar without the spaces round it stays prose.
+  ```
+  In the editor
+  F1 | Open Help
+  Ctrl+Z | Undo
+
+  While playing fullscreen
+  Space | Pause or resume
+  ```
+- A topic with either string missing is left out, rather than shown as a blank page. Each app
+  keeps a test that loads its keys against its resw and expects every topic back
+  (`HelpTopicKeysTests` in Slideshow), so a mistyped key fails the build instead of vanishing.
+- Write for users, in the same plain words as the release notes. Keep the topic list in the
+  app's PROGRESS, one task per topic.
+
+**Behaviour:**
+- One Help window per app process. Pressing ? or F1 again brings it back to the front instead
+  of opening another. It closes when its owner window closes, so it never keeps the app running
+  alone. Esc closes it.
+- **F1 belongs to the main window only.** A window where a key press must not interrupt
+  anything (Slideshow's fullscreen player) gets no `HelpKey` (decided by Gavin, 2026-10-28).
+
 ## Behaviour
 
 **In both apps:**
@@ -173,11 +231,17 @@ any other dialog.
   alive. The log is a daily file, the newest 14 are kept, it is never sent anywhere, and About
   → Open logs folder opens it.
 - **Rating prompt:** `RatingPrompt.RequestOnceAsync` is called only after a save the user
-  started that had no errors and no skipped files.
-  - An "already added" skip doesn't count: it isn't a failure. A skipped unsupported or
-    unreadable file holds the prompt back for the rest of the session, even after a later clean
-    add. (Decided by Gavin, 2026-10-29. Speech 0.7.14 `MainViewModel.HasLoadProblems()`;
-    Images 0.7.5. Slideshow allows repeats, so has no duplicate skips.)
+  started, and only if nothing has gone wrong this session.
+  - **Rejecting an unsupported file is not an error.** A skipped unsupported file (notes.txt in
+    an image app) doesn't hold the prompt back: the app never claimed to take it.
+  - **An unreadable file and any other error do.** A file of a supported type that couldn't be
+    opened (corrupt, missing, a codec not installed), or a failed load or save, holds the prompt
+    back for the rest of the session, even after a later clean add or a cleared message.
+  - An "already added" duplicate doesn't count either: it isn't a failure.
+  - (Decided by Gavin, 2026-10-31, replacing the 2026-10-29 rule that also counted skipped
+    unsupported files. Slideshow follows it from 1.0.2 (`MainViewModel.HadProblemThisSession`);
+    PDF 1.0.3, Images and Speech are being changed to match. Slideshow allows repeats, so has no
+    duplicate skips.)
 
 **So far only in ClickTo: PDF; bring these to the others:**
 - **Enter** anywhere in the window runs the primary action.

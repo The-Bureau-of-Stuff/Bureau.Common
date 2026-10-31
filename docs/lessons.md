@@ -68,6 +68,20 @@ any app, add it here (see `family-context.md`).
   - `GridView` marks some keys handled before a `KeyDown` handler sees them (Enter,
     Ctrl+arrows). Even a `KeyboardAccelerator` loses. Use
     `AddHandler(KeyDownEvent, …, handledEventsToo: true)`.
+- **A second top-level `Window` needs its own setup** (found building Help, 2026-10-30):
+  - `TitleBarTheme.Follow` and the icon, like the main window. A new window has the generic
+    icon; Help copies the owner's with `WM_GETICON` and `AppWindow.SetIcon(IconId)`.
+  - `AppWindow.Resize` takes physical pixels. Its own `XamlRoot` doesn't exist before it is
+    shown, so scale by the owner's `Content.XamlRoot.RasterizationScale`.
+  - Close it from the owner's `Closed`: the process lives until its last window closes.
+- **A `KeyboardAccelerator` on the main window's root grid** reaches F1 even with focus in the
+  slides `GridView` (unlike Enter and Ctrl+arrows, below). Checked in Slideshow, 2026-10-30.
+- **A `KeyboardAccelerator` brings an automatic tooltip naming its key.** A stray "Esc" tooltip
+  showed over a topic in the Help window's list (2026-10-31), from the Esc accelerator on its
+  root grid. Setting `KeyboardAcceleratorPlacementMode="Hidden"` on the element that owns the
+  accelerator removed it (confirmed by Gavin hovering in the installed build, 2026-10-31), and
+  the key still works. `HelpKey` does this for F1. The tooltip needs a real pointer hover, so
+  automation can't reproduce it.
 - **`x:Bind` with a `Converter` doesn't compile** when the code-behind root is a `Window`. Use
   `{Binding}` there.
 - **Name a list item at its `DataTemplate`'s root.** Without `AutomationProperties.Name` on the
@@ -258,6 +272,10 @@ email.
   - Don't use `CopyFromScreen`. It captures whatever is on top.
   - Never force a window to the front (`SetForegroundWindow` tricks, `AttachThreadInput`). If
     you must, ask first.
+- **Testing a key press (F1, Esc)** needs real input, which goes to whatever is in front. A
+  freshly launched window, or the player it opens, usually comes to the front by itself: check
+  `GetForegroundWindow()` is that window (and its process is the app's) before
+  `SendKeys.SendWait`, and skip the key test otherwise.
 - **Before touching any window handle,** confirm it belongs to the app's process
   (`GetWindowThreadProcessId`). A stale handle has pointed at the user's browser.
 - **Launching:**

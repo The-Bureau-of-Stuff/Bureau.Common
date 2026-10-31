@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Bureau.Common.About;
+using Bureau.Common.Help;
 using Bureau.Common.Messages;
 
 namespace Bureau.Common.Tests;
@@ -74,6 +75,12 @@ public partial class ResourceKeyTests
     public void AddButton_HasADefaultName()
     {
         Assert.Contains(AddButton.DefaultNameKey, ReswKeys);
+    }
+
+    [Fact]
+    public void HelpButton_HasAName()
+    {
+        Assert.Contains(HelpButton.NameKey, ReswKeys);
     }
 
     [GeneratedRegex("x:Uid=\"([^\"]+)\"")]

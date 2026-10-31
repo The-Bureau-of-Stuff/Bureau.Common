@@ -76,4 +76,19 @@
     <value>Add files</value>
     <comment>Tooltip and screen-reader name of the round "+" button until the app gives it its own, such as "Add PDFs".</comment>
   </data>
+
+  <!-- Help. The topics themselves are the app's own strings; only the window's chrome is here. -->
+  <data name="HelpButtonName" xml:space="preserve">
+    <value>Help (F1)</value>
+    <comment>Tooltip and screen-reader name of the "?" button beside About.</comment>
+  </data>
+  <data name="HelpWindowTitleFormat" xml:space="preserve">
+    <value>{0} Help</value>
+    <comment>{0} = product name, e.g. "ClickTo: PDF". Product names are never translated.</comment>
+  </data>
+  <data name="HelpShortcutRowNameFormat" xml:space="preserve">
+    <value>{0}, {1}</value>
+    <comment>What a screen reader says for one row of a keyboard-shortcut table. {0} = the keys, e.g. "Ctrl+A"; {1} = what they do.</comment>
+  </data>
+  <data name="HelpTopicList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Help topics</value></data>
 </root>
