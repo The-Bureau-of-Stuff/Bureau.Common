@@ -75,7 +75,7 @@ any app, add it here (see `family-context.md`).
     shown, so scale by the owner's `Content.XamlRoot.RasterizationScale`.
   - Close it from the owner's `Closed`: the process lives until its last window closes.
 - **A `KeyboardAccelerator` on the main window's root grid** reaches F1 even with focus in the
-  slides `GridView` (unlike Enter and Ctrl+arrows, below). Checked in Slideshow, 2026-10-30.
+  slides `GridView` (unlike Enter and Ctrl+arrows: see the GridView note above). Checked in Slideshow, 2026-10-30.
 - **A `KeyboardAccelerator` brings an automatic tooltip naming its key.** A stray "Esc" tooltip
   showed over a topic in the Help window's list (2026-10-31), from the Esc accelerator on its
   root grid. Setting `KeyboardAcceleratorPlacementMode="Hidden"` on the element that owns the
