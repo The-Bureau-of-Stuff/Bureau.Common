@@ -83,6 +83,15 @@ public partial class ResourceKeyTests
         Assert.Contains(HelpButton.NameKey, ReswKeys);
     }
 
+    // Read in code rather than through x:Uid, so the x:Uid check above doesn't cover them: a
+    // missing one would give a blank window title or an unnamed shortcut row.
+    [Fact]
+    public void HelpWindow_HasItsTitleAndShortcutRowFormats()
+    {
+        Assert.Contains(HelpWindow.TitleFormatKey, ReswKeys);
+        Assert.Contains(HelpWindow.ShortcutRowNameFormatKey, ReswKeys);
+    }
+
     [GeneratedRegex("x:Uid=\"([^\"]+)\"")]
     private static partial Regex XUidPattern();
 

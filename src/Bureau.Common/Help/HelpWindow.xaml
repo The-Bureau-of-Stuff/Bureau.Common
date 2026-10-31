@@ -16,6 +16,20 @@
         Padding="12"
         ColumnSpacing="12"
         KeyboardAcceleratorPlacementMode="Hidden">
+        <Grid.Resources>
+            <!-- The key cap of a shortcut row, built in code. Kept here so ThemeResource follows a
+                 live light/dark switch; brushes read from Application.Resources in code are
+                 fixed at the theme of the moment they were read. -->
+            <Style x:Key="KeyCapStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource AppControlBackgroundBrush}"/>
+                <Setter Property="BorderBrush" Value="{ThemeResource AppControlBorderBrush}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="4"/>
+                <Setter Property="Padding" Value="8,2,8,3"/>
+                <Setter Property="HorizontalAlignment" Value="Left"/>
+                <Setter Property="VerticalAlignment" Value="Top"/>
+            </Style>
+        </Grid.Resources>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="240"/>
             <ColumnDefinition Width="*"/>

@@ -6,7 +6,6 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
 using Windows.Graphics;
 using Windows.System;
@@ -20,6 +19,9 @@ namespace Bureau.Common.Help;
 /// </summary>
 public sealed partial class HelpWindow : Window
 {
+    internal const string TitleFormatKey = "HelpWindowTitleFormat";
+    internal const string ShortcutRowNameFormatKey = "HelpShortcutRowNameFormat";
+
     private const int WmGetIcon = 0x007F;
     private const int IconBig = 1;
     private const int IconSmall = 0;
@@ -49,7 +51,7 @@ public sealed partial class HelpWindow : Window
     private HelpWindow(Window owner, string productName, IReadOnlyList<HelpTopic> topics)
     {
         InitializeComponent();
-        Title = string.Format(Strings.Get("HelpWindowTitleFormat"), productName);
+        Title = string.Format(Strings.Get(TitleFormatKey), productName);
         TitleBarTheme.Follow(this, RootGrid);
         SizeAndIconFrom(owner);
 
@@ -155,16 +157,10 @@ public sealed partial class HelpWindow : Window
     {
         var keys = new Border
         {
-            Background = (Brush)Application.Current.Resources["AppControlBackgroundBrush"],
-            BorderBrush = (Brush)Application.Current.Resources["AppControlBorderBrush"],
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(4),
-            Padding = new Thickness(8, 2, 8, 3),
-            HorizontalAlignment = HorizontalAlignment.Left,
-            VerticalAlignment = VerticalAlignment.Top,
+            Style = (Style)RootGrid.Resources["KeyCapStyle"],
             Child = new TextBlock { Text = shortcut.Keys, FontWeight = FontWeights.SemiBold },
         };
-        AutomationProperties.SetName(keys.Child, string.Format(Strings.Get("HelpShortcutRowNameFormat"), shortcut.Keys, shortcut.Action));
+        AutomationProperties.SetName(keys.Child, string.Format(Strings.Get(ShortcutRowNameFormatKey), shortcut.Keys, shortcut.Action));
         Grid.SetRow(keys, row);
         TopicBodyGrid.Children.Add(keys);
 
