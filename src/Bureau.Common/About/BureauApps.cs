@@ -27,6 +27,8 @@ public static class BureauApps
             "AppPdfName", "AppPdfBlurb", "ClickToPDF.png"),
         new("TheBureauofStuff.ClickToSlideshow_xr5q6h7gmh0sm", "9PLKC14MGC3N",
             "AppSlideshowName", "AppSlideshowBlurb", "ClickToSlideshow.png"),
+        new("TheBureauofStuff.ClickToImages_xr5q6h7gmh0sm", "9NW19CXQRLL7",
+            "AppImagesName", "AppImagesBlurb", "ClickToImages.png"),
         new("TheBureauofStuff.ClickToSpeech_xr5q6h7gmh0sm", "9N37B96CS0P5",
             "AppSpeechName", "AppSpeechBlurb", "ClickToSpeech.png"),
     ];

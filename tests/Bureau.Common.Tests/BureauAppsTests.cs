@@ -6,6 +6,7 @@ public class BureauAppsTests
 {
     private const string PdfFamilyName = "TheBureauofStuff.ClickToPDF_xr5q6h7gmh0sm";
     private const string SlideshowFamilyName = "TheBureauofStuff.ClickToSlideshow_xr5q6h7gmh0sm";
+    private const string ImagesFamilyName = "TheBureauofStuff.ClickToImages_xr5q6h7gmh0sm";
     private const string SpeechFamilyName = "TheBureauofStuff.ClickToSpeech_xr5q6h7gmh0sm";
 
     [Fact]
@@ -23,7 +24,7 @@ public class BureauAppsTests
         IReadOnlyList<BureauApp> others = BureauApps.Others(runningFamilyName: null);
 
         Assert.Equal(
-            [PdfFamilyName, SlideshowFamilyName, SpeechFamilyName],
+            [PdfFamilyName, SlideshowFamilyName, ImagesFamilyName, SpeechFamilyName],
             others.Select(app => app.PackageFamilyName));
     }
 
