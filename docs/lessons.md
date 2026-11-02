@@ -276,6 +276,12 @@ email.
   freshly launched window, or the player it opens, usually comes to the front by itself: check
   `GetForegroundWindow()` is that window (and its process is the app's) before
   `SendKeys.SendWait`, and skip the key test otherwise.
+- **Drag-to-reorder in a WinUI list** needs injected touch input (`InjectTouchInput`).
+  `mouse_event` and `SendInput` mouse input never started the drag. (ClickTo: Slideshow,
+  2026-11-02.)
+- **A drop from outside the app** can be driven by a small WinForms helper calling
+  `DoDragDrop`, but only once `GetAsyncKeyState` shows the injected mouse button is down. Start
+  the drag before that and it ends at once with `None`. (ClickTo: Slideshow, 2026-11-02.)
 - **Before touching any window handle,** confirm it belongs to the app's process
   (`GetWindowThreadProcessId`). A stale handle has pointed at the user's browser.
 - **Launching:**

@@ -185,6 +185,15 @@ It is a separate window, not a dialog, so it can stay open beside the app while 
   While playing fullscreen
   Space | Pause or resume
   ```
+- **Alternative keys are joined with "or":** `Ctrl+Up or Ctrl+Down | Move up or down`, never
+  `Ctrl+Up, Ctrl+Down`. A row is read as "keys, action", so a comma inside the keys runs into
+  the action for a screen reader. (ClickTo: Speech 0.7.22.)
+- **End the table with the Help window's own key,** since the window closes on Esc and nothing
+  else tells the user:
+  ```
+  In the Help window
+  Esc | Close Help
+  ```
 - A topic with either string missing is left out, rather than shown as a blank page. Each app
   keeps a test that loads its keys against its resw and expects every topic back
   (`HelpTopicKeysTests` in Slideshow), so a mistyped key fails the build instead of vanishing.
@@ -282,6 +291,7 @@ It is a separate window, not a dialog, so it can stay open beside the app while 
   - PDF: "Combine to PDF", or "Convert to PDF" for one item.
   - Slideshow: "Create slideshow", one fixed title, and it only shows for folders that may
     contain a supported file (`FolderMayContainSupportedFile`).
+  - Speech: "Convert to audio or read aloud", one fixed title for one document or many.
   - **Start new apps from Slideshow's extension.**
 - **Keep the supported-extension list in step:** one copy in C++ and one in C#. A unit test
   fails if they differ (`SupportedExtensionsSyncTests` in PDF).

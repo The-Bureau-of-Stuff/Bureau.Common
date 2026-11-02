@@ -96,7 +96,7 @@ detail lives. `<Name>` is the app's code name, for example `ClickToImages`.
 
 ## 5. Before the first Store release
 
-- [ ] **Add the app to `BureauApps`** in Bureau.Common (shipped apps only), and move every app's
+- [ ] **Add the app to `BureauApps`** in Bureau.Common (only once it will be live before any build carrying the list reaches the Store), and move every app's
       submodule pin so they all list it.
 - [ ] **Privacy policy:** a folder for the app in the `privacy-policies` repo.
 - [ ] **Listing:** follows `family-guide.md`. Screenshots are taken in the clean VM.

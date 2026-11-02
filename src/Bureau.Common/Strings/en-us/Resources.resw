@@ -38,6 +38,10 @@
   <data name="AppPdfBlurb" xml:space="preserve"><value>Combine images and scans into a single PDF</value></data>
   <data name="AppSlideshowName" xml:space="preserve"><value>ClickTo: Slideshow</value></data>
   <data name="AppSlideshowBlurb" xml:space="preserve"><value>Turn photos and music into a video or a PowerPoint</value></data>
+  <data name="AppImagesName" xml:space="preserve"><value>ClickTo: Images</value></data>
+  <data name="AppImagesBlurb" xml:space="preserve"><value>Save the pages of a PDF as image files</value></data>
+  <data name="AppSpeechName" xml:space="preserve"><value>ClickTo: Speech</value></data>
+  <data name="AppSpeechBlurb" xml:space="preserve"><value>Turn documents into audio you can listen to anywhere</value></data>
 
   <!-- About dialog — diagnostics. Headed "Having trouble?" because that is what someone is
        looking for when they need it. -->
