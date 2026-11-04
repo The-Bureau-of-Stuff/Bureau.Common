@@ -33,6 +33,9 @@ Top to bottom (both apps):
      (see "Help" below).
    - The primary action is the only `AccentButtonStyle` button in the toolbar: Save in PDF,
      Play in Slideshow.
+   - **A `SplitButton`'s main part does its default action,** and its tooltip names that action.
+     The arrow opens the full list. Slideshow: Save saves a video; Sort sorts again by the order
+     chosen last (by name until one is chosen).
 2. **Options panel**, collapsed by default. Hand-rolled, not an `Expander`: a `Button` header
    with a chevron (glyph `E70D`) and a `Border` body. Both use `AppPanelBackgroundBrush` and
    `AppPanelBorderBrush`, with corner radius 4.

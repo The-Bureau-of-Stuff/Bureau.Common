@@ -82,6 +82,18 @@ any app, add it here (see `family-context.md`).
   accelerator removed it (confirmed by Gavin hovering in the installed build, 2026-10-31), and
   the key still works. `HelpKey` does this for F1. The tooltip needs a real pointer hover, so
   automation can't reproduce it.
+- **An editor-wide shortcut (Ctrl+Z) handled in a `GridView`'s `KeyDown`** only fires while a
+  tile has focus. Put it on the root instead: a `KeyboardAccelerator`, or `AddHandler` with
+  `handledEventsToo`. In its handler, leave the key alone when a `TextBox` has focus (a
+  `NumberBox` holds one), so Ctrl+Z still undoes typing there. (ClickTo: Slideshow, 2026-11-04.)
+- **A `SplitButton`'s main part needs its own `Click` handler.** Without one, clicking it does
+  nothing and only the arrow works. Slideshow shipped 1.0.0 with this on both Save and Sort.
+- **List drag-reorder arrives as Remove then Insert, never Move.** When a `ListView` or
+  `GridView` reorders an `ObservableCollection`, undo tracking that waits for
+  `NotifyCollectionChangedAction.Move` records nothing. `DragItemsStarting` isn't a safe
+  substitute either, because a list without `CanDragItems` doesn't raise it. Record the undo step
+  from the Remove: the order before the drag is the list as it is then, with the removed item
+  put back at `OldStartingIndex`. (ClickTo: Slideshow and ClickTo: PDF, 2026-11-04.)
 - **`x:Bind` with a `Converter` doesn't compile** when the code-behind root is a `Window`. Use
   `{Binding}` there.
 - **Name a list item at its `DataTemplate`'s root.** Without `AutomationProperties.Name` on the
