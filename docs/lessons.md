@@ -56,7 +56,28 @@ any app, add it here (see `family-context.md`).
 - **`ContentDialog` doesn't scroll its content.** Its template's ScrollViewer has vertical
   scrolling disabled and clips. Wrap tall content in your own `ScrollViewer` without a
   `MaxHeight`. Its usable width is about 496 px: 480 fits, 500 clipped.
-- **Only one `ContentDialog` can be open per window,** so `Hide()` the other one first.
+- **Only one `ContentDialog` can be open per window,** and `ShowAsync` throws if another is.
+  - When a dialog can arrive unasked (a password prompt during a load), make every dialog wait
+    its turn on one `SemaphoreSlim` instead of hiding the one the user is answering.
+  - About is the exception: it only shows information, so hide it to make way.
+  - The first load can start in the window's constructor, before `XamlRoot` exists, so wait for
+    the root's `Loaded` first, and show nothing once the window has closed.
+  (ClickTo: Images and ClickTo: Speech, 2026-11-09.)
+- **With nothing focused, WinUI puts focus on the first tab stop** when a `ContentDialog`
+  closes, when the window is activated again (a file picker, the Help window, minimise and
+  restore, Alt-Tab), and when the focused control is disabled or removed (Save and Cancel
+  during a save, a message's Close button, the last list row, the empty state's button).
+  - Until the user touches a window, `FocusManager.GetFocusedElement` is null and keys arrive
+    from the root grid, so window-level Enter and Space rules work. Afterwards focus sits on
+    Undo or Help, and Enter presses that button instead.
+  - Fix: give the root grid focus with `IsTabStop = true; Focus(FocusState.Programmatic);
+    IsTabStop = false` (no rectangle, no invisible tab stop). Do it after a dialog if nothing
+    was focused before it, and in `Window.Activated` if nothing was focused when the window
+    was deactivated. Do it before removing the focused control, or as focus leaves it. After a
+    save, put focus back on the control that had it.
+  - Speech does all of this; Images focuses the root grid at load.
+  - Test with real key presses: screenshots and unit tests can't catch it.
+  (ClickTo: Speech and ClickTo: Images, 2026-11-09.)
 - **`ColorPicker`** in this SDK has no palette support (`IsColorPaletteVisible` does nothing).
   Slideshow hand-rolled swatches.
 - **Win2D's XAML controls** (`CanvasAnimatedControl`, `CanvasControl`) don't compile in these
@@ -103,6 +124,9 @@ any app, add it here (see `family-context.md`).
 - **Code after `await`, in a method started on the UI thread, resumes on the UI thread.** The
   generated `Main` installs `DispatcherQueueSynchronizationContext`, so there's no need to
   dispatch back.
+- **`SemaphoreSlim.WaitAsync(token)` can still hand the turn to a waiter just cancelled** when a
+  `Release` follows the cancel closely. Check the token again once the turn is held. A test
+  caught this in Speech's password prompt queue. (ClickTo: Speech, 2026-11-09.)
 
 ## Strings and resources
 
