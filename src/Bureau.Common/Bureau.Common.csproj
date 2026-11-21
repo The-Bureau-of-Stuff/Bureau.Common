@@ -8,7 +8,7 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <UseWinUI>true</UseWinUI>
     <!-- Must match the consuming apps: they are framework-dependent, and see the long comment in
-         Img2PDF.App.csproj for why self-contained crashes once packaged. -->
+         ClickToPDF.App.csproj for why self-contained crashes once packaged. -->
     <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

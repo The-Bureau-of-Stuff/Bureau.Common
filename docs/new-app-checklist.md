@@ -20,7 +20,7 @@ detail lives. `<Name>` is the app's code name, for example `ClickToImages`.
 
 - [ ] **Projects:** `<Name>.Core`, `<Name>.App`, `<Name>.ShellExtension`, `<Name>.Package`,
       plus `tests/`. Copy the csproj, vcxproj and wapproj settings from ClickToSlideshow (the
-      newest), not from Img2PDF.
+      newest), not from ClickToPDF.
 - [ ] **`<Name>.App.csproj` needs:**
   - `WindowsAppSDKSelfContained=false`;
   - `WindowsPackageType=None`;
