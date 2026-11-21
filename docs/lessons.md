@@ -127,6 +127,26 @@ any app, add it here (see `family-context.md`).
 - **`SemaphoreSlim.WaitAsync(token)` can still hand the turn to a waiter just cancelled** when a
   `Release` follows the cancel closely. Check the token again once the turn is held. A test
   caught this in Speech's password prompt queue. (ClickTo: Speech, 2026-11-09.)
+- **`ItemsRepeater` with `StackLayout` can hit a layout cycle on a long list of uneven items.**
+  Speech's text pane (one item per paragraph, 29,066 for a long book) froze when the scroll bar
+  thumb was dragged into text not yet measured.
+  - Cause: `StackLayout` re-estimates every unmeasured item from the average height measured so
+    far. With one-line items next to tall ones, the estimate moved on every pass and the extent
+    never settled, so XAML threw `LayoutCycleException`. Turning off scroll anchoring and
+    stretching the repeater made no difference; fixed-height items did.
+  - Fix: a custom `VirtualizingLayout` that places each item at the sum of the heights above it,
+    each estimated (from its text length) until measured and then kept. Measuring the items in
+    view then moves only those below them.
+  - **A handled `LayoutCycleException` can't be recovered from.** Once it is raised and the
+    unhandled-exception handler sets `Handled`, WinUI never lays out or draws that thread's
+    windows again. The window still answers messages, so it looks like a hang, not a crash.
+    Nothing tried in the process brought it back: re-creating the layout and items, emptying
+    the repeater, setting `Window.Content` to null and back, maximise and restore, a second
+    window on the same thread. So prevent the cycle: Speech counts the layout's measure passes
+    in a round and, past 50 (WinUI gives up at 250), stops moving items until the round ends.
+  - `Window.Content` set to null and back also left the window with no UI Automation tree, so
+    its close prompt never appeared and the window couldn't be closed gracefully.
+  (ClickTo: Speech, 2026-11-13: `Layout/BlockStackLayout`, `BlockOffsets`, `LayoutRoundPasses`.)
 
 ## Strings and resources
 
