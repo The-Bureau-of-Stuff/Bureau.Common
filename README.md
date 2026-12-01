@@ -29,8 +29,7 @@ family:
 
 Each app keeps its own logic, even where the apps look alike (undo stacks, settings,
 logging, sort orders). Anything app-specific, such as the product name, description, log folder
-or third-party list, comes in as a property. The boundary is written down in
-[`CLAUDE.md`](CLAUDE.md), and the conventions every app follows are in
+or third-party list, comes in as a property. The conventions every app follows are in
 [`docs/app-conventions.md`](docs/app-conventions.md).
 
 ## Tech stack
