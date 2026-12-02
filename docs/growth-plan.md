@@ -1,5 +1,9 @@
 # ClickTo — growth and promotion plan
 
+*Historical: kept as written in October 2026. Since then all four ClickTo apps went live (Images
+and Speech on 2026-11-21), and on 2026-12-01 the app repos became public in the
+`The-Bureau-of-Stuff` org, replacing the `gavinjc` showcase mirrors described in §2.1.*
+
 Written 2026-10-01, revised 2026-10-02. Against two live Store apps (ClickTo: PDF, ClickTo:
 Slideshow), two planned (Images, Speech), one paid app in development — a **local photo and file
 indexer** running models on NPU/GPU/CPU for face, topic and geolocation recognition — and a mobile

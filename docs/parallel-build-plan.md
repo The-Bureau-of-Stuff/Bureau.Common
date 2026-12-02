@@ -1,5 +1,8 @@
 # Building ClickTo: Images and ClickTo: Speech in parallel
 
+*Historical: the plan for the Images and Speech build, written October 2026. Both apps went live
+on 2026-11-21. Kept as written; the §5 rule that every app's pin moves together still holds.*
+
 A working plan for building apps #3 and #4 simultaneously with two Claude Code sessions.
 
 **Revision 2 — 2026-10-02.** Rewritten against the reorganised repos: `Bureau.Common` now exists

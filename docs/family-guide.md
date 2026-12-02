@@ -3,8 +3,8 @@
 How every ClickTo listing is written, so four separate Store pages read as one family.
 Applies to ClickTo: PDF, ClickTo: Images, ClickTo: Slideshow and ClickTo: Speech.
 
-Per-app copy lives in each repo's `docs/store/` listing file — `listing.md` for ClickTo: PDF,
-`clickto-<app>-listing.md` for the others. This document is the shared part.
+Per-app copy lives in each app's listing file in the private store notes — `listing.md` for
+ClickTo: PDF, `clickto-<app>-listing.md` for the others. This document is the shared part.
 
 ## 0. Store identities
 
@@ -154,15 +154,15 @@ failure mode to avoid. Never reuse another app's glyph: the play triangle is Sli
 | ClickTo: Images | plum `#7A2D6E` | mint `#4FC9A0` | portrait |
 | ClickTo: Speech | rust `#B04F1C` | sky `#7CC8F2` | portrait |
 
-Pick the two remaining hues **as a set, against the first two**, not one at a time. Four icons
-at 48 px in a search results page is the real test — check them together before committing.
+Images and Speech picked their hues **as a set, against the first two**, not one at a time. Do
+the same for any new app: the icons side by side at 48 px, as in a search results page, are the
+real test — check them together before committing.
 
 **Screenshot 1** is the most important asset in any listing, more than the icon. Across the
 family it should have the same composition every time: **the app's main window, filled with
 real content, mid-task.** Same light theme, same clean desktop, 100% display scaling, captured
 at native size rather than downscaled from 4K. ClickTo: PDF used 1366 × 768; ClickTo: Slideshow
-used 1920 × 1080 and a composed editor-plus-player shot for screenshot 1. Pick one size for
-Images and Speech and stick to it.
+used 1920 × 1080 and a composed editor-plus-player shot for screenshot 1.
 
 Screenshot 2 is always **the Explorer context menu** with the app's verb visible. It sells the
 "no need to open an app first" idea, and it is the shot that most obviously ties the four

@@ -1,5 +1,8 @@
 # Run sheet — building ClickTo: Images and ClickTo: Speech in two sessions
 
+*Historical: the run sheet for the Images and Speech build, written October 2026. Both apps went
+live on 2026-11-21. Kept as written, so repo privacy, settings and SHAs reflect that time.*
+
 The order to run things in, which window to run them in, and what to wait for. Prompts are
 paste-ready. Companion to `parallel-build-plan.md`, which explains *why* the order is this way.
 
