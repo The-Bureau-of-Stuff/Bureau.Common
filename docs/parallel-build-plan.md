@@ -51,6 +51,8 @@ that have to fan out.**
 
 It is not hypothetical. Right now:
 
+*(These SHAs predate the 2026-12-01 history rewrite, which removed the docs-only commit between them; both are now `68d0140`.)*
+
 ```
 Bureau.Common master   ae97c35  Record that Slideshow's spec §7 acceptance walk is closed
 ClickToSlideshow pin   ae97c35  (current)
@@ -253,6 +255,8 @@ into every session automatically. What is left is small and specific, so keep it
 
 **A pin ledger**, in Bureau.Common's `docs/`, as the one file that answers "are we on the same
 shared commit?":
+
+*(These SHAs predate the 2026-12-01 history rewrite, which removed the docs-only commit between them; both are now `68d0140`.)*
 
 ```
 | Repo             | Pin      | Moved      | Why

@@ -31,7 +31,7 @@ Not delegatable, and painful to retrofit:
   Subject to match that — so there is nothing app-specific about it. Import it into
   `LocalMachine\TrustedPeople` (needs elevation). If it has a password, keep the password out of
   the repos and sign by thumbprint instead: `build.ps1 -CertificateThumbprint <hash>`.
-- Confirm `Bureau.Common` is at `ae97c35` and that is the commit both new repos will pin.
+- Confirm `Bureau.Common` is at `68d0140` and that is the commit both new repos will pin.
 - Decide both icon tile colours with the PDF and Slideshow icons open side by side.
 
 **Already done for you:** every repo now has a `.claude/settings.json` with `defaultMode:
@@ -81,7 +81,7 @@ Then do checklist §1-§3, plus only as much of §4 as it takes to produce an in
   (Version 0.1.0) copied from ClickToSlideshow
 - the five projects plus tests/, with csproj/vcxproj/wapproj settings copied from
   ClickToSlideshow — NOT from Img2PDF
-- Bureau.Common as a submodule at external/Bureau.Common, pinned to ae97c35, added to the .sln,
+- Bureau.Common as a submodule at external/Bureau.Common, pinned to 68d0140, added to the .sln,
   ProjectReference from ClickToSpeech.App only
 - CLAUDE.md with the family import and the shared sections copied from ClickToSlideshow
 - App.xaml merge order, Strings/en-us/Resources.resw before the first button, the MainWindow
@@ -123,7 +123,7 @@ Then do checklist §1-§3 only:
   (Version 0.1.0) copied from ClickToSlideshow
 - the five projects plus tests/, with csproj/vcxproj/wapproj settings copied from
   ClickToSlideshow — NOT from Img2PDF
-- Bureau.Common as a submodule at external/Bureau.Common, pinned to ae97c35, added to the .sln,
+- Bureau.Common as a submodule at external/Bureau.Common, pinned to 68d0140, added to the .sln,
   ProjectReference from ClickToImages.App only
 - CLAUDE.md with the family import and the shared sections copied from ClickToSlideshow
 - App.xaml merge order, Strings/en-us/Resources.resw before the first button, the MainWindow
