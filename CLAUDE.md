@@ -30,10 +30,8 @@ product name, description, log folder and third-party list. Don't move app behav
 - **`family-context.md`:** every app's CLAUDE.md imports it, and so does this file.
 - **`app-conventions.md`, `lessons.md` and `new-app-checklist.md`:** the family's shared
   knowledge, read on demand.
-- **`cross-promo-panel-brief.md`:** the About dialog and cross-promo list.
-
-The family guide, growth plan, run sheet and parallel-build plan are private, in
-`../bureau-internal/Bureau.Common/`.
+- **The Store and growth docs:** the family guide, the growth plan and the cross-promo brief.
+- **`run-sheet.md` and `parallel-build-plan.md`:** how apps #3 and #4 were built side by side.
 
 Per-app Store copy stays private, in `../bureau-internal/<App>/store/`.
 
@@ -75,7 +73,7 @@ project.
   `ProblemReport.WindowsAppSdkVersion` and every consuming app's `PackageReference`.
 - **The cross-promo list holds only apps that will be live before any build carrying the list
   reaches the Store.** Copy the Store identities from Partner
-  Center (`../bureau-internal/Bureau.Common/family-guide.md` (private) §0); don't construct them by hand.
+  Center (`docs/family-guide.md` §0); don't construct them by hand.
 - **The rating prompt** is only called after a save the user started, when nothing has gone
   wrong this session. An error, or a file of a supported type that couldn't be read (a missing
   codec included), holds it back for the rest of the session. A skipped unsupported file and an

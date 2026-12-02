@@ -16,7 +16,7 @@ Explorer:
 | ClickTo: Images | `ClickToImages` | In the Store (1.0.0), live since 2026-11-21 |
 | ClickTo: Speech | `ClickToSpeech` | In the Store (1.0.0), live since 2026-11-21 |
 
-Store identities are in `family-guide.md` §0 (private, in `../bureau-internal/Bureau.Common/`).
+Store identities are in `family-guide.md` §0.
 
 ## Principles every app keeps
 
@@ -50,8 +50,8 @@ Store identities are in `family-guide.md` §0 (private, in `../bureau-internal/B
 | Building or changing any UI, or adding a feature | `app-conventions.md` |
 | Build, packaging, shell extension, WinUI trouble, testing the running app | `lessons.md` |
 | Starting a new ClickTo app | `new-app-checklist.md`, then `app-conventions.md` |
-| Store listing, screenshots, icons, wording | `family-guide.md` (private, in `bureau-internal`) |
-| Ratings, reviews, growth work | `growth-plan.md` (private, in `bureau-internal`) |
+| Store listing, screenshots, icons, wording | `family-guide.md` |
+| Ratings, reviews, growth work | `growth-plan.md` |
 | The About dialog or cross-promo list | `cross-promo-panel-brief.md` and this repo's `CLAUDE.md` |
 
 ## Two rules that are always in force
